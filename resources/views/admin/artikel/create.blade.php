@@ -283,7 +283,7 @@
                         SEO & Kluster
                     </button>
                     <button type="button" data-tab-target="tab-faq" class="inspector-tab-btn flex-1 rounded-lg py-1.5 text-center text-xs font-semibold transition text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white">
-                        FAQ
+                        FAQ & Referensi
                     </button>
                 </div>
 
@@ -557,6 +557,41 @@
                         @error('faq')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
                         @error('faq.*.question')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
                         @error('faq.*.answer')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Card Referensi --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Daftar Referensi</h4>
+                                <p class="text-[11px] text-stone-400">Sumber rujukan akademis / sejarah & schema citation</p>
+                            </div>
+                            <button type="button" id="ref-add" class="inline-flex items-center gap-1 rounded-lg bg-[#1e3a5f]/10 px-2.5 py-1 text-xs font-semibold text-[#1e3a5f] hover:bg-[#1e3a5f]/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20">
+                                + Tambah Referensi
+                            </button>
+                        </div>
+
+                        <div id="ref-list" class="space-y-3">
+                            @php $oldRefs = old('references', []); @endphp
+                            @forelse ($oldRefs as $i => $r)
+                                <div class="ref-row rounded-xl border border-stone-200 bg-stone-50/50 p-3 dark:border-white/10 dark:bg-white/[0.02] space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-stone-500">Referensi #{{ $i + 1 }}</span>
+                                        <button type="button" class="ref-remove text-xs font-semibold text-red-500 hover:text-red-700">Hapus</button>
+                                    </div>
+                                    <input type="text" name="references[{{ $i }}][title]" value="{{ $r['title'] ?? '' }}" placeholder="Judul buku, jurnal, atau arsip..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                    <input type="url" name="references[{{ $i }}][url]" value="{{ $r['url'] ?? '' }}" placeholder="URL rujukan (opsional)..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                </div>
+                            @empty
+                                <div id="ref-empty-state" class="py-8 text-center text-xs text-stone-400">
+                                    Belum ada referensi. Klik "+ Tambah Referensi" di atas jika ada sumber rujukan.
+                                </div>
+                            @endforelse
+                        </div>
+
+                        @error('references')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
+                        @error('references.*.title')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
+                        @error('references.*.url')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
                     </div>
                 </div>
             </div>
@@ -1115,6 +1150,45 @@
                     e.target.closest('.faq-row').remove();
                     if (getFaqCount() === 0 && faqList) {
                         faqList.innerHTML = '<div id="faq-empty-state" class="py-8 text-center text-xs text-stone-400">Belum ada FAQ. Klik "+ Tambah FAQ" di atas jika diperlukan.</div>';
+                    }
+                }
+            });
+
+            // 12. References Builder
+            const refList = document.getElementById('ref-list');
+            const refAdd = document.getElementById('ref-add');
+            const refEmptyState = document.getElementById('ref-empty-state');
+
+            function getRefCount() {
+                return refList ? refList.querySelectorAll('.ref-row').length : 0;
+            }
+
+            function addRefRow(t = '', u = '') {
+                if (!refList) return;
+                const i = getRefCount();
+                if (i >= 20) return alert('Maksimal 20 item referensi.');
+
+                if (refEmptyState) refEmptyState.remove();
+
+                const div = document.createElement('div');
+                div.className = 'ref-row rounded-xl border border-stone-200 bg-stone-50/50 p-3 dark:border-white/10 dark:bg-white/[0.02] space-y-2';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-stone-500">Referensi #${i + 1}</span>
+                        <button type="button" class="ref-remove text-xs font-semibold text-red-500 hover:text-red-700">Hapus</button>
+                    </div>
+                    <input type="text" name="references[${i}][title]" value="${t.replaceAll('"', '&quot;')}" placeholder="Judul buku, jurnal, atau arsip..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                    <input type="url" name="references[${i}][url]" value="${u.replaceAll('"', '&quot;')}" placeholder="URL rujukan (opsional)..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                `;
+                refList.appendChild(div);
+            }
+
+            refAdd?.addEventListener('click', () => addRefRow());
+            refList?.addEventListener('click', function(e) {
+                if (e.target.classList.contains('ref-remove')) {
+                    e.target.closest('.ref-row').remove();
+                    if (getRefCount() === 0 && refList) {
+                        refList.innerHTML = '<div id="ref-empty-state" class="py-8 text-center text-xs text-stone-400">Belum ada referensi. Klik "+ Tambah Referensi" di atas jika ada sumber rujukan.</div>';
                     }
                 }
             });

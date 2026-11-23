@@ -56,6 +56,12 @@
                 $articleSchema['articleSection'] = $artikel->kategori->nama;
             }
 
+            if (! empty($artikel->references) && is_array($artikel->references)) {
+                $articleSchema['citation'] = array_values(array_filter(array_map(function ($r) {
+                    return $r['url'] ?? $r['title'] ?? null;
+                }, $artikel->references)));
+            }
+
             $faqSchema = null;
             if (!empty($artikel->faq) && is_array($artikel->faq)) {
                 $faqSchema = [
@@ -645,6 +651,25 @@
                                         </details>
                                     @endforeach
                                 </div>
+                            </section>
+                        @endif
+
+                        @if (!empty($artikel->references) && is_array($artikel->references))
+                            <section class="mt-10" aria-label="Referensi">
+                                <h2 class="font-serif text-xl font-bold tracking-tight">Referensi & Sumber Sejarah</h2>
+                                <ol class="mt-4 list-decimal list-inside space-y-2 text-sm text-stone-600 dark:text-stone-300">
+                                    @foreach ($artikel->references as $ref)
+                                        <li class="leading-relaxed">
+                                            @if (!empty($ref['url']))
+                                                <a href="{{ $ref['url'] }}" target="_blank" rel="noopener noreferrer nofollow" class="underline decoration-stone-300 underline-offset-2 hover:text-[#1e3a5f] dark:decoration-stone-600 dark:hover:text-blue-400">
+                                                    {{ $ref['title'] }}
+                                                </a>
+                                            @else
+                                                <span>{{ $ref['title'] }}</span>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ol>
                             </section>
                         @endif
 

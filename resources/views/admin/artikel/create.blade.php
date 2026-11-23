@@ -6,38 +6,43 @@
 @push('styles')
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
     <style>
-        /* Quill - Editor */
         .ql-toolbar.ql-snow {
             border: 1px solid #e7e5e4;
             border-radius: 0.75rem 0.75rem 0 0;
-            background: #fff;
-            border-bottom: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid #f5f5f4;
+            position: sticky;
+            top: 7.25rem;
+            z-index: 15;
+            transition: top 0.2s;
         }
         .ql-container.ql-snow {
             border: 1px solid #e7e5e4;
+            border-top: none;
             border-radius: 0 0 0.75rem 0.75rem;
             background: #fff;
-            font-size: 0.9375rem;
+            font-size: 1rem;
         }
         .ql-container.ql-snow:focus-within {
             border-color: rgb(91 155 213 / 0.5);
             box-shadow: 0 0 0 3px rgb(91 155 213 / 0.1);
         }
         .ql-editor {
-            min-height: 400px;
-            line-height: 1.75;
-            padding: 1.25rem 1.5rem;
-            color: #44403c;
+            min-height: 480px;
+            line-height: 1.8;
+            padding: 1.5rem;
+            color: #292524;
         }
         .ql-editor.ql-blank::before {
             color: #a8a29e;
             font-style: normal;
         }
-        .ql-editor h1 { font-size: 1.5rem; font-weight: 700; }
-        .ql-editor h2 { font-size: 1.25rem; font-weight: 700; }
-        .ql-editor h3 { font-size: 1.125rem; font-weight: 600; }
+        .ql-editor h2 { font-size: 1.5rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .ql-editor h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; }
         .ql-editor blockquote {
-            border-left: 3px solid rgb(91 155 213 / 0.3);
+            border-left: 3px solid #1e3a5f;
             padding-left: 1rem;
             color: #78716c;
             font-style: italic;
@@ -47,12 +52,10 @@
             max-width: 100%;
             height: auto;
         }
-        .ql-editor .ql-align-center img,
-        .ql-editor img.ql-align-center { display: block; margin-left: auto; margin-right: auto; }
-        .ql-editor p.ql-align-center { text-align: center; }
         .ql-editor figure {
             margin: 1.5rem 0;
             text-align: center;
+            position: relative;
         }
         .ql-editor figure img {
             display: block;
@@ -62,97 +65,73 @@
         }
         .ql-editor figcaption {
             margin-top: 0.5rem;
-            font-size: 0.75rem;
+            font-size: 0.8125rem;
             color: #78716c;
             font-style: italic;
             outline: none;
-            min-height: 1em;
             cursor: pointer;
         }
-        .ql-editor figure figcaption:empty::before {
-            content: 'Klik untuk tulis caption...';
-            color: #a8a29e;
+        .ql-editor figure.ql-figure-selected {
+            outline: 2px solid #1e3a5f;
+            outline-offset: 2px;
+            border-radius: 0.5rem;
         }
-        .ql-editor figure { position: relative; }
-        .ql-editor figure.ql-figure-selected { outline: 2px solid #a8a29e; outline-offset: 2px; border-radius: 0.5rem; }
         .ql-editor .ql-resize-handle {
-            position: absolute; width: 12px; height: 12px; background: #a8a29e; border: 2px solid #fff; border-radius: 2px;
-            right: -6px; bottom: 18px; cursor: nwse-resize; display: none; box-shadow: 0 1px 4px rgba(0,0,0,.2);
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #1e3a5f;
+            border: 2px solid #fff;
+            border-radius: 2px;
+            right: -6px;
+            bottom: 18px;
+            cursor: nwse-resize;
+            display: none;
+            box-shadow: 0 1px 4px rgba(0,0,0,.2);
         }
         .ql-editor figure.ql-figure-selected .ql-resize-handle { display: block; }
-        .ql-editor a { color: #1e3a5f; }
+        .ql-editor a { color: #1e3a5f; text-decoration: underline; text-underline-offset: 2px; }
 
+        .dark .ql-toolbar.ql-snow {
+            background: rgba(23, 23, 22, 0.95);
+            border-color: rgba(255, 255, 255, 0.08);
+            border-bottom-color: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+        .dark .ql-toolbar.ql-snow .ql-stroke { stroke: #e2e8f0; }
+        .dark .ql-toolbar.ql-snow .ql-fill { fill: #e2e8f0; }
+        .dark .ql-toolbar.ql-snow .ql-picker { color: #e2e8f0; }
+        .dark .ql-toolbar.ql-snow .ql-picker-options {
+            background: #171716;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .dark .ql-toolbar.ql-snow .ql-picker-item,
+        .dark .ql-toolbar.ql-snow .ql-picker-label { color: #e2e8f0; }
+        .dark .ql-container.ql-snow {
+            background: #171716;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .dark .ql-editor { color: #e5e5e3; }
+        .dark .ql-editor blockquote { color: #a8a29e; border-left-color: #f5f5f4; }
+        .dark .ql-editor a { color: #93c5fd; }
+        .dark .ql-tooltip.ql-snow {
+            background: #1f1f1e;
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+        .dark .ql-tooltip.ql-snow input[type="text"] {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
 
-            .dark .ql-toolbar.ql-snow {
-                background: #171716;
-                border-color: rgba(255, 255, 255, 0.1);
-                color: #e2e8f0;
-            }
-
-            .dark .ql-toolbar.ql-snow .ql-stroke { stroke: #e2e8f0; }
-
-            .dark .ql-toolbar.ql-snow .ql-fill { fill: #e2e8f0; }
-
-            .dark .ql-toolbar.ql-snow .ql-picker { color: #e2e8f0; }
-
-            .dark .ql-toolbar.ql-snow .ql-picker-options {
-                background: #171716;
-                border-color: rgba(255, 255, 255, 0.1);
-            }
-            .ql-toolbar.ql-snow .ql-picker-item,
-
-            .dark .ql-toolbar.ql-snow .ql-picker-label { color: #e2e8f0; }
-            .ql-toolbar.ql-snow button:hover .ql-stroke,
-            .ql-toolbar.ql-snow button.ql-active .ql-stroke,
-            .ql-toolbar.ql-snow .ql-picker-label:hover .ql-stroke,
-
-            .dark .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-stroke { stroke: #e5e5e3; }
-            .ql-toolbar.ql-snow button:hover .ql-fill,
-            .ql-toolbar.ql-snow button.ql-active .ql-fill,
-            .ql-toolbar.ql-snow .ql-picker-label:hover .ql-fill,
-
-            .dark .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-fill { fill: #e5e5e3; }
-            .ql-toolbar.ql-snow button:hover,
-            .ql-toolbar.ql-snow button.ql-active,
-            .ql-toolbar.ql-snow .ql-picker-label:hover,
-
-            .dark .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label { color: #e5e5e3; }
-
-            .dark .ql-toolbar.ql-snow .ql-picker-item:hover { color: #ffffff; }
-
-            .dark .ql-container.ql-snow {
-                background: #1a202c;
-                border-color: rgba(255, 255, 255, 0.1);
-            }
-
-            .dark .ql-editor { color: #e2e8f0; }
-
-            .dark .ql-editor blockquote { color: #a8a29e; }
-
-            .dark .ql-editor a { color: #f5f5f4; }
-
-            .dark .ql-tooltip.ql-snow {
-                background: #171716;
-                border-color: rgba(255, 255, 255, 0.1);
-                color: #e2e8f0;
-            }
-
-            .dark .ql-tooltip.ql-snow input[type="text"] {
-                background: rgba(255, 255, 255, 0.04);
-                border-color: rgba(255, 255, 255, 0.1);
-                color: #e2e8f0;
-            }
-
-            .dark .ql-tooltip.ql-snow .ql-action { color: #e5e5e3; }
-
-        /* Custom select styling */
         .custom-select {
             appearance: none;
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-            background-position: right 0.5rem center;
+            background-position: right 0.75rem center;
             background-repeat: no-repeat;
-            background-size: 1.5em 1.5em;
-            padding-right: 2.5rem;
+            background-size: 1.25em 1.25em;
+            padding-right: 2.25rem;
         }
     </style>
 @endpush
@@ -161,16 +140,80 @@
     <form method="POST" action="{{ route('admin.artikel.store') }}" enctype="multipart/form-data" id="artikel-form">
         @csrf
 
-        <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-            {{-- Main Writing Area --}}
-            <div class="flex-1 min-w-0">
-                {{-- Back link --}}
-                <a href="{{ route('admin.artikel.index') }}" class="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-stone-400 transition hover:text-stone-600 dark:hover:text-stone-300">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                    Kembali
-                </a>
+        {{-- Sticky Action Header Bar --}}
+        <div class="sticky top-16 z-20 -mx-5 -mt-5 sm:-mx-8 sm:-mt-8 mb-6 border-b border-stone-200/80 bg-white/95 px-4 py-2.5 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#171716]/95 sm:px-8">
+            <div class="flex items-center justify-between gap-3">
+                {{-- Left Side: Back & Live Counters --}}
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <a href="{{ route('admin.artikel.index') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50 hover:text-stone-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:bg-white/[0.08]" title="Kembali ke Daftar">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                        <span class="hidden sm:inline">Kembali</span>
+                    </a>
 
-                {{-- Title --}}
+                    <div class="hidden sm:block h-4 w-px bg-stone-200 dark:bg-white/10"></div>
+
+                    {{-- Dynamic Status Pill --}}
+                    <span id="header-status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                        <span id="header-status-text">Draft</span>
+                    </span>
+
+                    {{-- Word & Reading Time Counter --}}
+                    <div class="hidden md:flex items-center gap-2 text-xs text-stone-400 dark:text-stone-500">
+                        <span id="live-word-count">0 kata</span>
+                        <span>&middot;</span>
+                        <span id="live-reading-time">~1 mnt baca</span>
+                    </div>
+                </div>
+
+                {{-- Right Side: Mobile Switcher, Focus Mode & Save Button --}}
+                <div class="flex items-center gap-2">
+                    {{-- Mobile View Switcher (Visible only on < lg) --}}
+                    <div class="flex lg:hidden rounded-lg bg-stone-100 p-0.5 dark:bg-white/[0.06]" role="tablist">
+                        <button type="button" id="btn-view-editor" class="rounded-md px-2.5 py-1 text-xs font-semibold transition bg-white text-stone-900 shadow-2xs dark:bg-[#20201e] dark:text-white">
+                            Editor
+                        </button>
+                        <button type="button" id="btn-view-settings" class="relative rounded-md px-2.5 py-1 text-xs font-semibold transition text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white">
+                            <span>Pengaturan</span>
+                            <span id="mobile-settings-dot" class="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#1e3a5f] dark:bg-amber-400 hidden"></span>
+                        </button>
+                    </div>
+
+                    {{-- Desktop Focus Mode Toggle --}}
+                    <button type="button" id="btn-toggle-focus" class="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50 hover:text-stone-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:bg-white/[0.08]" title="Mode Fokus Menulis">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                        <span id="btn-focus-label">Fokus</span>
+                    </button>
+
+                    {{-- Primary Save Button --}}
+                    <button type="submit" id="btn-submit-form" class="inline-flex items-center gap-2 rounded-xl bg-[#1e3a5f] px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#16304a] active:scale-[0.98] dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span>Simpan Artikel</span>
+                        <kbd class="hidden md:inline-block rounded bg-black/20 dark:bg-black/10 px-1 py-0.2 text-[10px] text-white/90 dark:text-stone-700">Ctrl+S</kbd>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+            {{-- Main Writing Canvas --}}
+            <div id="panel-editor" class="flex-1 min-w-0 transition-all duration-200">
+                {{-- Cover Image Top Banner Quick Preview --}}
+                <div id="canvas-cover-container" class="mb-4 hidden">
+                    <div class="group relative overflow-hidden rounded-2xl border border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-stone-900">
+                        <img id="canvas-cover-img" class="h-44 sm:h-64 w-full object-cover" alt="Cover Preview">
+                        <div class="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition group-hover:opacity-100">
+                            <button type="button" id="btn-canvas-cover-change" class="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-800 shadow hover:bg-white">
+                                Ganti Gambar
+                            </button>
+                            <button type="button" id="btn-canvas-cover-remove" class="rounded-lg bg-red-600/90 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-red-600">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Title Field --}}
                 <div class="mb-2">
                     <input
                         type="text"
@@ -179,15 +222,15 @@
                         value="{{ old('judul') }}"
                         required
                         autofocus
-                        placeholder="Judul artikel"
-                        class="w-full border-none bg-transparent text-2xl font-bold tracking-tight text-stone-800 outline-none placeholder:text-stone-300 focus:ring-0 dark:text-stone-100 dark:placeholder:text-stone-600 md:text-3xl"
+                        placeholder="Judul artikel sejarah..."
+                        class="w-full border-none bg-transparent font-serif text-2xl font-bold tracking-tight text-stone-900 outline-none placeholder:text-stone-300 focus:ring-0 dark:text-stone-100 dark:placeholder:text-stone-600 sm:text-3xl lg:text-4xl"
                     >
                     @error('judul')
-                        <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
-                {{-- Slug / Permalink --}}
+                {{-- Slug / Permalink Bar --}}
                 <div class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-stone-400 dark:text-stone-500">
                     <span class="font-medium text-stone-500 dark:text-stone-400">URL:</span>
                     <span class="font-mono text-stone-400">{{ url('/artikel') }}/</span>
@@ -197,7 +240,7 @@
                         name="slug"
                         value="{{ old('slug') }}"
                         placeholder="otomatis-dari-judul"
-                        class="min-w-[200px] flex-1 rounded-md border border-stone-200 bg-white px-2 py-1 font-mono text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] focus:ring-1 focus:ring-[#1e3a5f]/20 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:focus:border-stone-400"
+                        class="min-w-[180px] flex-1 rounded-md border border-stone-200 bg-white px-2 py-1 font-mono text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] focus:ring-1 focus:ring-[#1e3a5f]/20 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:focus:border-stone-400"
                     >
                     <button type="button" id="btn-sync-slug" class="rounded px-2 py-1 text-[11px] font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-700 dark:text-stone-400 dark:hover:bg-white/[0.05] dark:hover:text-stone-200" title="Sinkronkan dengan judul">
                         Reset dari Judul
@@ -207,224 +250,313 @@
                     @enderror
                 </div>
 
-                {{-- Divider --}}
-                <div class="mb-6 h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
-
                 {{-- Content Editor --}}
                 <div>
                     <input id="konten" type="hidden" name="konten" value="{{ old('konten') }}">
                     <div id="editor"></div>
-                    <div class="mt-2 flex items-center gap-3">
-                        <button type="button" id="btn-wrap-caption" class="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300">Tambah caption ke gambar terpilih</button>
-                        <span class="text-[11px] text-stone-400">Klik gambar lama dulu, lalu klik tombol ini</span>
+                    <div class="mt-2.5 flex items-center justify-between text-xs text-stone-400 dark:text-stone-500">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-wrap-caption" class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-600 transition hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300">
+                                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+                                <span>Tambah caption gambar</span>
+                            </button>
+                            <span class="hidden sm:inline text-[11px]">Klik gambar dulu, lalu tombol caption</span>
+                        </div>
+                        <div class="flex items-center gap-3 md:hidden">
+                            <span id="live-word-count-mobile">0 kata</span>
+                        </div>
                     </div>
                     @error('konten')
-                        <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs text-red-500 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            {{-- Sidebar --}}
-            <div class="w-full space-y-6 lg:w-72 xl:w-80 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:self-start lg:pr-1">
-                {{-- Publish Actions --}}
-                <div class="space-y-3">
-                    <button type="submit" class="w-full rounded-xl bg-[#1e3a5f] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#16304a] hover:shadow dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200">
-                        Simpan Artikel
+            {{-- Inspector Panel (Right Column) --}}
+            <div id="panel-settings" class="hidden lg:block w-full lg:w-80 xl:w-96 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:self-start space-y-4 lg:pr-1">
+                {{-- Inspector Tab Navigation --}}
+                <div class="flex items-center rounded-xl bg-stone-100 p-1 dark:bg-white/[0.04]" role="tablist">
+                    <button type="button" data-tab-target="tab-pengaturan" class="inspector-tab-btn flex-1 rounded-lg py-1.5 text-center text-xs font-semibold transition text-stone-900 bg-white shadow-2xs dark:bg-[#20201e] dark:text-white">
+                        Pengaturan
                     </button>
-                    <div>
-                        <label for="status" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Status</label>
-                        <select id="status" name="status" class="custom-select w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                            <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
-                            <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>
-                            <option value="scheduled" {{ old('status') === 'scheduled' ? 'selected' : '' }}>Scheduled (Terjadwal)</option>
-                            <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>Archived</option>
-                        </select>
-                    </div>
-
-                    <div id="scheduled-at-container" class="{{ old('status', 'draft') === 'scheduled' ? '' : 'hidden' }}">
-                        <label for="published_at" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Jadwal Publikasi</label>
-                        <input
-                            type="datetime-local"
-                            id="published_at"
-                            name="published_at"
-                            value="{{ old('published_at') }}"
-                            class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:focus:border-stone-400 dark:focus:ring-stone-400/20"
-                        >
-                        @error('published_at')
-                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                        @enderror
-                        <p class="mt-1 text-[11px] text-stone-400">Artikel otomatis terbit saat waktu ini tiba.</p>
-                    </div>
+                    <button type="button" data-tab-target="tab-seo" class="inspector-tab-btn flex-1 rounded-lg py-1.5 text-center text-xs font-semibold transition text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white">
+                        SEO & Kluster
+                    </button>
+                    <button type="button" data-tab-target="tab-faq" class="inspector-tab-btn flex-1 rounded-lg py-1.5 text-center text-xs font-semibold transition text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white">
+                        FAQ
+                    </button>
                 </div>
 
-                {{-- Divider --}}
-                <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
-
-                {{-- Kluster & Internal Link Assistant --}}
-                @include('admin.artikel.partials.cluster-assistant')
-
-                {{-- Divider --}}
-                <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
-
-                {{-- Metadata --}}
-                <div class="space-y-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Metadata</h3>
-
-                    {{-- Kategori --}}
-                    <div>
-                        <label for="kategori_id" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Kategori</label>
-                        <select id="kategori_id" name="kategori_id" required class="custom-select w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                            <option value="">Pilih kategori</option>
-                            @foreach ($kategoris as $kategori)
-                                <option value="{{ $kategori->id }}" {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama }}</option>
-                            @endforeach
-                        </select>
-                        @error('kategori_id')
-                            <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Era --}}
-                    <div>
-                        <label for="era_id" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Era (Zaman)</label>
-                        <select id="era_id" name="era_id" class="custom-select w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                            <option value="">Pilih era</option>
-                            @foreach ($eras as $era)
-                                <option value="{{ $era->id }}" {{ old('era_id') == $era->id ? 'selected' : '' }}>{{ $era->nama }} ({{ $era->periode }})</option>
-                            @endforeach
-                        </select>
-                        @error('era_id')
-                            <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Topik --}}
-                    <div>
-                        <label class="mb-2 block text-xs font-medium text-stone-500 dark:text-stone-400">Topik</label>
-                        <div class="flex flex-wrap gap-1.5">
-                            @foreach ($topiks as $topik)
-                                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2 py-1 text-xs text-stone-600 transition hover:border-stone-300 hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:border-white/20">
-                                    <input type="checkbox" name="topik_ids[]" value="{{ $topik->id }}" class="h-3 w-3 rounded accent-[#1e3a5f] dark:accent-stone-300" {{ in_array($topik->id, old('topik_ids', [])) ? 'checked' : '' }}>
-                                    {{ $topik->nama }}
-                                </label>
-                            @endforeach
+                {{-- TAB 1: PENGATURAN (Publikasi, Sampul, Taksonomi) --}}
+                <div id="tab-pengaturan" class="inspector-tab-content space-y-5">
+                    {{-- Status & Publikasi Card --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Status Publikasi</h4>
+                        <div>
+                            <select id="status" name="status" class="custom-select w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700 outline-none transition focus:border-[#1e3a5f] focus:ring-1 focus:ring-[#1e3a5f]/20 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200 dark:focus:border-stone-400">
+                                <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft (Konsep)</option>
+                                <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published (Terbit)</option>
+                                <option value="scheduled" {{ old('status') === 'scheduled' ? 'selected' : '' }}>Scheduled (Terjadwal)</option>
+                                <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>Archived (Arsip)</option>
+                            </select>
                         </div>
-                        @error('topik_ids')
-                            <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
 
-                {{-- Divider --}}
-                <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
+                        <div id="scheduled-at-container" class="{{ old('status', 'draft') === 'scheduled' ? '' : 'hidden' }} space-y-1.5 pt-1 border-t border-stone-100 dark:border-white/[0.06]">
+                            <label for="published_at" class="block text-xs font-medium text-stone-600 dark:text-stone-300">Waktu Publikasi Terjadwal</label>
+                            <input
+                                type="datetime-local"
+                                id="published_at"
+                                name="published_at"
+                                value="{{ old('published_at') }}"
+                                class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200"
+                            >
+                            @error('published_at')
+                                <p class="text-xs text-red-500">{{ $message }}</p>
+                            @enderror
+                            <p class="text-[11px] text-stone-400">Artikel otomatis tayang saat waktu tiba.</p>
+                        </div>
+                    </div>
 
-                {{-- Ringkasan --}}
-                <div>
-                    <label for="ringkasan" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Ringkasan</label>
-                    <textarea
-                        id="ringkasan"
-                        name="ringkasan"
-                        rows="3"
-                        maxlength="1000"
-                        placeholder="Ringkasan singkat untuk SEO & preview"
-                        class="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20"
-                    >{{ old('ringkasan') }}</textarea>
-                    <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="ringkasan-count">0</span>/1000</p>
-                    @error('ringkasan')
-                        <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
-                    @enderror
-                </div>
+                    {{-- Gambar Sampul Card --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Gambar Sampul</h4>
+                            <span class="text-[11px] text-stone-400">Maks 2MB</span>
+                        </div>
 
-                {{-- SEO --}}
-                <div class="space-y-3">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">SEO</h3>
-                    <div>
-                        <label for="focus_keyword" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Kata Kunci Utama <span class="font-normal text-stone-400">(focus keyword)</span></label>
-                        <input type="text" id="focus_keyword" name="focus_keyword" value="{{ old('focus_keyword') }}" maxlength="100" placeholder="Contoh: perjanjian sevres" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                        @error('focus_keyword')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="meta_keywords" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Keywords <span class="font-normal text-stone-400">(opsional, pisahkan dengan koma)</span></label>
-                        <input type="text" id="meta_keywords" name="meta_keywords" value="{{ old('meta_keywords') }}" maxlength="255" placeholder="Contoh: perjanjian sevres, kekaisaran ottoman, mustafa kemal" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                        @error('meta_keywords')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="meta_title" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Title <span class="font-normal text-stone-400">(opsional, 30–60 karakter)</span></label>
-                        <input type="text" id="meta_title" name="meta_title" value="{{ old('meta_title') }}" maxlength="255" placeholder="Kosongkan = pakai judul" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-title-count">0</span>/60 ideal</p>
-                        @error('meta_title')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="meta_description" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Description <span class="font-normal text-stone-400">(opsional, 120–160 karakter)</span></label>
-                        <textarea id="meta_description" name="meta_description" rows="3" maxlength="300" placeholder="Kosongkan = pakai ringkasan" class="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">{{ old('meta_description') }}</textarea>
-                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-desc-count">0</span>/160 ideal</p>
-                        @error('meta_description')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="canonical_url" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Canonical URL <span class="font-normal text-stone-400">(opsional)</span></label>
-                        <input type="url" id="canonical_url" name="canonical_url" value="{{ old('canonical_url') }}" placeholder="https://..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                        @error('canonical_url')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                    <label class="flex items-center gap-2 cursor-pointer pt-1">
-                        <input type="checkbox" name="noindex" value="1" {{ old('noindex') ? 'checked' : '' }} class="h-4 w-4 rounded border-stone-300 text-[#1e3a5f] focus:ring-[#1e3a5f]/20">
-                        <span class="text-xs text-stone-600 dark:text-stone-300">Noindex (cegah halaman diindeks mesin pencari)</span>
-                    </label>
-                </div>
-
-                <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
-
-                {{-- FAQ --}}
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">FAQ</label>
-                        <button type="button" id="faq-add" class="text-xs font-semibold text-[#1e3a5f] hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">+ Tambah FAQ</button>
-                    </div>
-                    <p class="mb-3 text-[11px] text-stone-400 dark:text-stone-500">Opsional. Maks 20. Kosongkan jika tidak perlu (tampil sebagai accordion + FAQ schema SEO).</p>
-                    <div id="faq-list" class="space-y-3">
-                        @php $oldFaq = old('faq', []); @endphp
-                        @forelse ($oldFaq as $i => $f)
-                            <div class="faq-row rounded-lg border border-stone-200 bg-white p-3 dark:border-white/10 dark:bg-white/[0.03]">
-                                <input type="text" name="faq[{{ $i }}][question]" value="{{ $f['question'] ?? '' }}" placeholder="Pertanyaan" class="mb-2 w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
-                                <textarea name="faq[{{ $i }}][answer]" rows="2" placeholder="Jawaban" class="w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">{{ $f['answer'] ?? '' }}</textarea>
-                                <button type="button" class="faq-remove mt-2 text-xs font-medium text-red-500 hover:text-red-600">Hapus</button>
+                        <div id="dropzone" class="relative cursor-pointer rounded-xl border-2 border-dashed border-stone-200 bg-stone-50/50 p-4 text-center transition hover:border-[#1e3a5f]/40 hover:bg-[#1e3a5f]/5 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20">
+                            <input type="file" id="gambar" name="gambar" accept="image/*" class="absolute inset-0 cursor-pointer opacity-0">
+                            <div class="flex flex-col items-center">
+                                <svg class="h-6 w-6 text-stone-400 dark:text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                <p class="mt-1.5 text-xs font-medium text-stone-700 dark:text-stone-300">Pilih atau seret gambar</p>
+                                <p class="text-[11px] text-stone-400">JPEG, PNG, WebP</p>
                             </div>
-                        @empty
-                        @endforelse
+                        </div>
+
+                        <div id="preview" class="hidden overflow-hidden rounded-xl border border-stone-200 dark:border-white/10">
+                            <img id="preview-img" class="h-36 w-full object-cover" alt="Preview Sampul">
+                        </div>
+                        @error('gambar')
+                            <p class="text-xs text-red-500 font-medium">{{ $message }}</p>
+                        @enderror
+
+                        <div class="space-y-2 pt-1 border-t border-stone-100 dark:border-white/[0.06]">
+                            <div>
+                                <label for="cover_alt" class="block text-xs font-medium text-stone-600 dark:text-stone-300">Alt Text <span class="font-normal text-stone-400">(Aksesibilitas)</span></label>
+                                <input type="text" id="cover_alt" name="cover_alt" value="{{ old('cover_alt') }}" maxlength="150" placeholder="Deskripsikan gambar sampul" class="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                @error('cover_alt')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="cover_caption" class="block text-xs font-medium text-stone-600 dark:text-stone-300">Caption Sampul <span class="font-normal text-stone-400">(opsional)</span></label>
+                                <input type="text" id="cover_caption" name="cover_caption" value="{{ old('cover_caption') }}" maxlength="255" placeholder="Kredit fotografer / sumber ilustrasi" class="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                @error('cover_caption')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
                     </div>
-                    @error('faq')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    @error('faq.*.question')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    @error('faq.*.answer')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+
+                    {{-- Taksonomi (Kategori, Era, Topik) Card --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-3.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Taksonomi & Klasifikasi</h4>
+
+                        {{-- Kategori --}}
+                        <div>
+                            <label for="kategori_id" class="mb-1 block text-xs font-medium text-stone-600 dark:text-stone-300">Kategori <span class="text-red-500">*</span></label>
+                            <select id="kategori_id" name="kategori_id" required class="custom-select w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                <option value="">Pilih kategori artikel</option>
+                                @foreach ($kategoris as $kategori)
+                                    <option value="{{ $kategori->id }}" {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama }}</option>
+                                @endforeach
+                            </select>
+                            @error('kategori_id')
+                                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Era --}}
+                        <div>
+                            <label for="era_id" class="mb-1 block text-xs font-medium text-stone-600 dark:text-stone-300">Era Sejarah</label>
+                            <select id="era_id" name="era_id" class="custom-select w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                <option value="">Pilih era (zaman)</option>
+                                @foreach ($eras as $era)
+                                    <option value="{{ $era->id }}" {{ old('era_id') == $era->id ? 'selected' : '' }}>{{ $era->nama }} ({{ $era->periode }})</option>
+                                @endforeach
+                            </select>
+                            @error('era_id')
+                                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Topik dengan Pencarian Cepat --}}
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-medium text-stone-600 dark:text-stone-300">Topik Terkait</label>
+                                <span id="topik-selected-count" class="text-[11px] font-semibold text-[#1e3a5f] dark:text-blue-400">0 dipilih</span>
+                            </div>
+
+                            <div class="relative mb-2">
+                                <input
+                                    type="text"
+                                    id="topik-search"
+                                    placeholder="Filter topik..."
+                                    autocomplete="off"
+                                    class="w-full rounded-lg border border-stone-200 bg-white py-1.5 pl-8 pr-2.5 text-xs text-stone-700 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300"
+                                >
+                                <svg class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </div>
+
+                            <div id="topik-container" class="max-h-44 overflow-y-auto space-y-1 pr-1">
+                                <div class="flex flex-wrap gap-1.5">
+                                    @foreach ($topiks as $topik)
+                                        <label class="topik-chip inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-600 transition hover:bg-stone-50 has-checked:border-[#1e3a5f] has-checked:bg-[#1e3a5f] has-checked:text-white dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:bg-white/[0.06] dark:has-checked:border-white dark:has-checked:bg-white dark:has-checked:text-stone-900" data-name="{{ strtolower($topik->nama) }}">
+                                            <input type="checkbox" name="topik_ids[]" value="{{ $topik->id }}" class="sr-only topik-checkbox" {{ in_array($topik->id, old('topik_ids', [])) ? 'checked' : '' }}>
+                                            <span class="truncate">{{ $topik->nama }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @error('topik_ids')
+                                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
                 </div>
 
-                {{-- Divider --}}
-                <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
+                {{-- TAB 2: SEO & KLUSTER --}}
+                <div id="tab-seo" class="inspector-tab-content hidden space-y-5">
+                    {{-- Kluster & Internal Link Assistant --}}
+                    @include('admin.artikel.partials.cluster-assistant')
 
-                {{-- Gambar Sampul --}}
-                <div>
-                    <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Gambar Sampul</label>
-                    <div id="dropzone" class="relative cursor-pointer rounded-lg border-2 border-dashed border-stone-200 bg-stone-50/50 p-4 text-center transition hover:border-[#1e3a5f]/40 hover:bg-[#1e3a5f]/5 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 dark:hover:bg-white/[0.04]">
-                        <input type="file" id="gambar" name="gambar" accept="image/*" class="absolute inset-0 cursor-pointer opacity-0">
-                        <svg class="mx-auto h-6 w-6 text-stone-300 dark:text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                        <p class="mt-2 text-xs text-stone-400 dark:text-stone-500">Klik atau seret gambar</p>
-                        <p class="mt-0.5 text-[10px] text-stone-300 dark:text-stone-600">JPEG, PNG, WebP &middot; Maks 2MB</p>
-                    </div>
-                    <div id="preview" class="mt-3 hidden">
-                        <img id="preview-img" class="w-full rounded-lg object-cover" alt="Preview">
-                    </div>
-                    @error('gambar')
-                        <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
-                    @enderror
-                    <div class="mt-3 space-y-2">
-                        <div>
-                            <label for="cover_alt" class="mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400">Alt Text Cover <span class="font-normal text-stone-400">(SEO & Aksesibilitas)</span></label>
-                            <input type="text" id="cover_alt" name="cover_alt" value="{{ old('cover_alt') }}" maxlength="150" placeholder="Deskripsikan gambar cover secara spesifik" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                            @error('cover_alt')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                    {{-- Google SERP Live Preview --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Pratinjau Hasil Google</h4>
+                            <div class="flex items-center gap-1 rounded-md bg-stone-100 p-0.5 dark:bg-white/[0.05]">
+                                <button type="button" id="serp-view-desktop" class="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-white text-stone-800 shadow-2xs dark:bg-stone-800 dark:text-stone-200">Desktop</button>
+                                <button type="button" id="serp-view-mobile" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-white">Mobile</button>
+                            </div>
                         </div>
-                        <div>
-                            <label for="cover_caption" class="mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400">Caption Cover <span class="font-normal text-stone-400">(opsional)</span></label>
-                            <input type="text" id="cover_caption" name="cover_caption" value="{{ old('cover_caption') }}" maxlength="255" placeholder="Keterangan gambar / kredit fotografer" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                            @error('cover_caption')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+
+                        <div id="serp-preview-box" class="rounded-xl border border-stone-200/90 bg-stone-50/50 p-3 text-left dark:border-white/10 dark:bg-black/20">
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="flex h-5 w-5 items-center justify-center rounded-full bg-stone-200 text-[9px] font-bold text-stone-700 dark:bg-stone-700 dark:text-stone-300">LH</div>
+                                <div class="overflow-hidden leading-none">
+                                    <span class="text-[11px] font-medium text-stone-800 dark:text-stone-200">Look at History</span>
+                                    <p id="serp-url-preview" class="truncate font-mono text-[10px] text-stone-500 dark:text-stone-400">https://lookathistory.web.id/artikel/...</p>
+                                </div>
+                            </div>
+                            <h5 id="serp-title-preview" class="text-sm font-medium text-[#1a0dab] line-clamp-1 dark:text-[#8ab4f8]">
+                                Judul artikel akan tampil di sini
+                            </h5>
+                            <p id="serp-desc-preview" class="mt-1 text-xs text-[#4d5156] line-clamp-2 leading-relaxed dark:text-[#bdc1c6]">
+                                Ringkasan atau meta description artikel akan muncul di sini sebagai cuplikan pada hasil pencarian mesin pencari.
+                            </p>
                         </div>
+                    </div>
+
+                    {{-- Ringkasan Artikel --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="ringkasan" class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Ringkasan Artikel</label>
+                            <span class="text-[10px] text-stone-400"><span id="ringkasan-count">0</span>/1000</span>
+                        </div>
+                        <textarea
+                            id="ringkasan"
+                            name="ringkasan"
+                            rows="3"
+                            maxlength="1000"
+                            placeholder="Ringkasan singkat untuk kartu preview dan kutipan SEO..."
+                            class="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-700 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300"
+                        >{{ old('ringkasan') }}</textarea>
+                        @error('ringkasan')
+                            <p class="text-xs text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Detail Form SEO --}}
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Parameter SEO</h4>
+
+                        {{-- Fokus Keyword --}}
+                        <div>
+                            <label for="focus_keyword" class="mb-1 block text-xs font-medium text-stone-600 dark:text-stone-300">Kata Kunci Utama <span class="font-normal text-stone-400">(Focus Keyword)</span></label>
+                            <input type="text" id="focus_keyword" name="focus_keyword" value="{{ old('focus_keyword') }}" maxlength="100" placeholder="Contoh: revolusi industri inggris" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300">
+                            @error('focus_keyword')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+
+                        {{-- Meta Title --}}
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="meta_title" class="block text-xs font-medium text-stone-600 dark:text-stone-300">Meta Title</label>
+                                <span id="meta-title-count" class="text-[10px] text-stone-400 font-mono">0/60 ideal</span>
+                            </div>
+                            <input type="text" id="meta_title" name="meta_title" value="{{ old('meta_title') }}" maxlength="255" placeholder="Kosongkan = otomatis gunakan judul artikel" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300">
+                            @error('meta_title')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+
+                        {{-- Meta Description --}}
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="meta_description" class="block text-xs font-medium text-stone-600 dark:text-stone-300">Meta Description</label>
+                                <span id="meta-desc-count" class="text-[10px] text-stone-400 font-mono">0/160 ideal</span>
+                            </div>
+                            <textarea id="meta_description" name="meta_description" rows="3" maxlength="300" placeholder="Kosongkan = otomatis gunakan ringkasan artikel" class="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300">{{ old('meta_description') }}</textarea>
+                            @error('meta_description')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+
+                        {{-- Meta Keywords --}}
+                        <div>
+                            <label for="meta_keywords" class="mb-1 block text-xs font-medium text-stone-600 dark:text-stone-300">Meta Keywords <span class="font-normal text-stone-400">(koma)</span></label>
+                            <input type="text" id="meta_keywords" name="meta_keywords" value="{{ old('meta_keywords') }}" maxlength="255" placeholder="sejarah, revolusi, inggris" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300">
+                        </div>
+
+                        {{-- Canonical URL --}}
+                        <div>
+                            <label for="canonical_url" class="mb-1 block text-xs font-medium text-stone-600 dark:text-stone-300">Canonical URL <span class="font-normal text-stone-400">(opsional)</span></label>
+                            <input type="url" id="canonical_url" name="canonical_url" value="{{ old('canonical_url') }}" placeholder="https://..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300">
+                        </div>
+
+                        {{-- Noindex --}}
+                        <label class="flex items-center gap-2 cursor-pointer pt-1 border-t border-stone-100 dark:border-white/[0.06]">
+                            <input type="checkbox" name="noindex" value="1" {{ old('noindex') ? 'checked' : '' }} class="h-4 w-4 rounded border-stone-300 text-[#1e3a5f] focus:ring-[#1e3a5f]/20">
+                            <span class="text-xs text-stone-600 dark:text-stone-300">Noindex (cegah halaman diindeks Google)</span>
+                        </label>
+                    </div>
+                </div>
+
+                {{-- TAB 3: FAQ --}}
+                <div id="tab-faq" class="inspector-tab-content hidden space-y-4">
+                    <div class="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-2xs dark:border-white/[0.06] dark:bg-[#171716] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">FAQ Schema</h4>
+                                <p class="text-[11px] text-stone-400">Tampil sebagai accordion & skema FAQ Google</p>
+                            </div>
+                            <button type="button" id="faq-add" class="inline-flex items-center gap-1 rounded-lg bg-[#1e3a5f]/10 px-2.5 py-1 text-xs font-semibold text-[#1e3a5f] hover:bg-[#1e3a5f]/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20">
+                                + Tambah FAQ
+                            </button>
+                        </div>
+
+                        <div id="faq-list" class="space-y-3">
+                            @php $oldFaq = old('faq', []); @endphp
+                            @forelse ($oldFaq as $i => $f)
+                                <div class="faq-row rounded-xl border border-stone-200 bg-stone-50/50 p-3 dark:border-white/10 dark:bg-white/[0.02] space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-stone-500">FAQ #{{ $i + 1 }}</span>
+                                        <button type="button" class="faq-remove text-xs font-semibold text-red-500 hover:text-red-700">Hapus</button>
+                                    </div>
+                                    <input type="text" name="faq[{{ $i }}][question]" value="{{ $f['question'] ?? '' }}" placeholder="Pertanyaan..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                                    <textarea name="faq[{{ $i }}][answer]" rows="2" placeholder="Jawaban..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">{{ $f['answer'] ?? '' }}</textarea>
+                                </div>
+                            @empty
+                                <div id="faq-empty-state" class="py-8 text-center text-xs text-stone-400">
+                                    Belum ada FAQ. Klik "+ Tambah FAQ" di atas jika diperlukan.
+                                </div>
+                            @endforelse
+                        </div>
+
+                        @error('faq')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
+                        @error('faq.*.question')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
+                        @error('faq.*.answer')<p class="text-xs text-red-500 font-medium">{{ $message }}</p>@enderror
                     </div>
                 </div>
             </div>
@@ -438,6 +570,7 @@
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // 1. Quill Custom Blot for Figures & Images
             const BlockEmbed = Quill.import('blots/block/embed');
             class FigureBlot extends BlockEmbed {
                 static create(value) {
@@ -465,9 +598,10 @@
             FigureBlot.tagName = 'figure';
             Quill.register(FigureBlot);
 
+            // 2. Initialize Quill
             const quill = new Quill('#editor', {
                 theme: 'snow',
-                placeholder: 'Mulai menulis artikel sejarah...',
+                placeholder: 'Mulai menulis artikel sejarah yang mendalam...',
                 modules: {
                     toolbar: [
                         [{ header: [2, 3, 4, false] }],
@@ -488,31 +622,71 @@
             window.quill = quill;
 
             const konten = document.getElementById('konten');
-            quill.setContents(quill.clipboard.convert({ html: konten.value }));
+            if (konten && konten.value) {
+                quill.setContents(quill.clipboard.convert({ html: konten.value }));
+            }
+
+            // Word Count & Reading Time Tracker
+            function updateWordCount() {
+                const text = quill.getText().trim();
+                const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+                const minutes = Math.max(1, Math.ceil(words / 200));
+
+                const wordText = words.toLocaleString('id-ID') + ' kata';
+                const timeText = '~' + minutes + ' mnt baca';
+
+                const wcEl = document.getElementById('live-word-count');
+                const rtEl = document.getElementById('live-reading-time');
+                const wcMobile = document.getElementById('live-word-count-mobile');
+
+                if (wcEl) wcEl.textContent = wordText;
+                if (rtEl) rtEl.textContent = timeText;
+                if (wcMobile) wcMobile.textContent = wordText;
+            }
+
             quill.on('text-change', function() {
                 konten.value = quill.root.innerHTML;
+                updateWordCount();
             });
+            updateWordCount();
 
-            document.getElementById('artikel-form').addEventListener('submit', function() {
+            // Submit sync
+            const artikelForm = document.getElementById('artikel-form');
+            artikelForm.addEventListener('submit', function() {
                 konten.value = quill.root.innerHTML;
             });
 
-            // Klik figcaption untuk edit caption tanpa contenteditable, biar tidak duplikat/hilang
+            // Global Ctrl+S / Cmd+S Listener
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                    e.preventDefault();
+                    konten.value = quill.root.innerHTML;
+                    if (artikelForm.requestSubmit) {
+                        artikelForm.requestSubmit();
+                    } else {
+                        artikelForm.submit();
+                    }
+                }
+            });
+
+            // Click figcaption to edit caption directly
             quill.root.addEventListener('click', function(e) {
                 const cap = e.target.closest('figcaption');
                 if (cap && cap.closest('figure')) {
-                    e.preventDefault(); e.stopPropagation();
+                    e.preventDefault();
+                    e.stopPropagation();
                     const fig = cap.closest('figure');
                     const img = fig.querySelector('img');
-                    const old = cap.innerText;
-                    const next = prompt('Edit caption:', old);
-                    if (next === null) return;
-                    cap.innerText = next;
-                    if (img) img.setAttribute('alt', next);
+                    const oldCap = cap.innerText;
+                    const nextCap = prompt('Edit caption gambar:', oldCap);
+                    if (nextCap === null) return;
+                    cap.innerText = nextCap;
+                    if (img) img.setAttribute('alt', nextCap);
                     konten.value = quill.root.innerHTML;
                 }
             });
-            // Resize handle: drag manual
+
+            // Resize handle for figures
             let selFig = null, startX = 0, startW = 0;
             function ensureHandle(fig) {
                 if (!fig.querySelector('.ql-resize-handle')) {
@@ -522,7 +696,8 @@
                     h.addEventListener('mousedown', function(ev) {
                         ev.preventDefault();
                         const img = fig.querySelector('img');
-                        startX = ev.clientX; startW = img.offsetWidth;
+                        startX = ev.clientX;
+                        startW = img.offsetWidth;
                         selFig = fig;
                         document.addEventListener('mousemove', onDrag);
                         document.addEventListener('mouseup', stopDrag);
@@ -546,15 +721,15 @@
             quill.root.addEventListener('click', function(e) {
                 const fig = e.target.closest('figure');
                 if (fig && e.target.tagName === 'IMG') {
-                    document.querySelectorAll('.ql-editor figure.ql-figure-selected').forEach(function(f){ f.classList.remove('ql-figure-selected'); });
+                    document.querySelectorAll('.ql-editor figure.ql-figure-selected').forEach(f => f.classList.remove('ql-figure-selected'));
                     fig.classList.add('ql-figure-selected');
                     ensureHandle(fig);
                 } else if (!e.target.closest('figure')) {
-                    document.querySelectorAll('.ql-editor figure.ql-figure-selected').forEach(function(f){ f.classList.remove('ql-figure-selected'); });
+                    document.querySelectorAll('.ql-editor figure.ql-figure-selected').forEach(f => f.classList.remove('ql-figure-selected'));
                 }
             });
 
-            // Quill image upload helper and handlers
+            // Upload & Insert Image helper
             function uploadAndInsertImage(file) {
                 const range = quill.getSelection(true) || { index: quill.getLength(), length: 0 };
                 const form = new FormData();
@@ -565,16 +740,14 @@
                     method: 'POST',
                     body: form,
                 })
-                .then(function(response) { return response.json(); })
-                .then(function(data) {
-                    const caption = prompt('Caption gambar (opsional, bisa dikosongkan):', '') || '';
+                .then(res => res.json())
+                .then(data => {
+                    const caption = prompt('Caption gambar (opsional):', '') || '';
                     quill.insertEmbed(range.index, 'figure', { src: data.url, caption: caption });
                     quill.setSelection(range.index + 1, 0);
                     konten.value = quill.root.innerHTML;
                 })
-                .catch(function() {
-                    alert('Gagal mengunggah gambar.');
-                });
+                .catch(() => alert('Gagal mengunggah gambar.'));
             }
 
             quill.getModule('toolbar').addHandler('image', function() {
@@ -592,15 +765,12 @@
             quill.root.addEventListener('paste', function(e) {
                 const clipboardData = e.clipboardData || window.clipboardData;
                 if (!clipboardData || !clipboardData.items) return;
-
                 for (let i = 0; i < clipboardData.items.length; i++) {
                     const item = clipboardData.items[i];
                     if (item.type.indexOf('image') !== -1) {
                         e.preventDefault();
                         const file = item.getAsFile();
-                        if (file) {
-                            uploadAndInsertImage(file);
-                        }
+                        if (file) uploadAndInsertImage(file);
                         break;
                     }
                 }
@@ -615,23 +785,19 @@
                 }
             });
 
+            // Caption wrap button helper
             function wrapCaption() {
                 const sel = window.getSelection();
                 let img = null;
                 if (sel && sel.anchorNode) {
                     const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
-                    img = el?.closest?.('.ql-editor')?.querySelector('img:focus') || el?.querySelector?.('img') || document.activeElement?.tagName === 'IMG' ? document.activeElement : null;
+                    img = el?.closest?.('.ql-editor')?.querySelector('img:focus') || el?.querySelector?.('img') || (document.activeElement?.tagName === 'IMG' ? document.activeElement : null);
                     if (!img) img = sel.anchorNode.parentElement?.closest?.('.ql-editor')?.querySelector('img');
-                    const range = quill.getSelection();
-                    if (range) {
-                        const [leaf] = quill.getLeaf(range.index);
-                        if (leaf && leaf.domNode && leaf.domNode.tagName === 'IMG') img = leaf.domNode;
-                        else if (leaf && leaf.parent && leaf.parent.domNode?.tagName === 'IMG') img = leaf.parent.domNode;
-                    }
                 }
                 if (!img) img = quill.root.querySelector('img:not(figure img)');
-                if (!img) return alert('Klik gambar yang mau diberi caption dulu.');
-                if (img.closest('figure')) return alert('Gambar ini sudah punya caption (figure). Klik caption untuk edit langsung.');
+                if (!img) return alert('Klik gambar yang ingin diberi caption terlebih dahulu.');
+                if (img.closest('figure')) return alert('Gambar ini sudah memiliki caption. Klik caption langsung untuk mengedit.');
+
                 const oldAlt = img.getAttribute('alt') || '';
                 const caption = prompt('Tulis caption:', oldAlt);
                 if (caption === null) return;
@@ -643,74 +809,150 @@
                     quill.deleteText(idx, 1);
                     quill.insertEmbed(idx, 'figure', { src: src, caption: caption });
                     quill.setSelection(idx + 1, 0);
-                } catch (e) {
+                } catch (err) {
                     const fig = document.createElement('figure');
-                    fig.innerHTML = '<img src="'+src+'" alt="'+caption.replaceAll('"','&quot;')+'"><figcaption>'+caption+'</figcaption>';
+                    fig.innerHTML = '<img src="' + src + '" alt="' + caption.replaceAll('"', '&quot;') + '"><figcaption>' + caption + '</figcaption>';
                     img.replaceWith(fig);
                     konten.value = quill.root.innerHTML;
                 }
             }
             document.getElementById('btn-wrap-caption')?.addEventListener('click', wrapCaption);
-            // Inject tombol ke toolbar Quill biar tidak perlu scroll
-            const qlToolbar = document.querySelector('.ql-toolbar');
-            if (qlToolbar) {
-                const fmt = document.createElement('span');
-                fmt.className = 'ql-formats';
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.title = 'Tambah caption ke gambar terpilih';
-                btn.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18"><rect x="2" y="3" width="14" height="9" stroke="currentColor" fill="none" stroke-width="1.2" rx="1"/><line x1="2" y1="14.5" x2="16" y2="14.5" stroke="currentColor" stroke-width="1.2"/><text x="9" y="10" text-anchor="middle" font-size="6" fill="currentColor" font-family="serif">T</text></svg>';
-                btn.addEventListener('click', wrapCaption);
-                fmt.appendChild(btn);
-                qlToolbar.appendChild(fmt);
+
+            // 3. Tab Switching in Inspector Panel
+            const tabButtons = document.querySelectorAll('.inspector-tab-btn');
+            const tabContents = document.querySelectorAll('.inspector-tab-content');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetId = this.dataset.tabTarget;
+
+                    tabButtons.forEach(b => {
+                        b.classList.remove('bg-white', 'text-stone-900', 'shadow-2xs', 'dark:bg-[#20201e]', 'dark:text-white');
+                        b.classList.add('text-stone-600', 'dark:text-stone-400');
+                    });
+                    this.classList.add('bg-white', 'text-stone-900', 'shadow-2xs', 'dark:bg-[#20201e]', 'dark:text-white');
+                    this.classList.remove('text-stone-600', 'dark:text-stone-400');
+
+                    tabContents.forEach(content => {
+                        content.classList.toggle('hidden', content.id !== targetId);
+                    });
+                });
+            });
+
+            // 4. Mobile View Switcher (Editor vs Pengaturan)
+            const btnViewEditor = document.getElementById('btn-view-editor');
+            const btnViewSettings = document.getElementById('btn-view-settings');
+            const panelEditor = document.getElementById('panel-editor');
+            const panelSettings = document.getElementById('panel-settings');
+
+            if (btnViewEditor && btnViewSettings) {
+                btnViewEditor.addEventListener('click', function() {
+                    panelEditor.classList.remove('hidden');
+                    panelSettings.classList.add('hidden');
+                    panelSettings.classList.remove('block');
+
+                    btnViewEditor.classList.add('bg-white', 'text-stone-900', 'shadow-2xs', 'dark:bg-[#20201e]', 'dark:text-white');
+                    btnViewEditor.classList.remove('text-stone-600', 'dark:text-stone-400');
+                    btnViewSettings.classList.remove('bg-white', 'text-stone-900', 'shadow-2xs', 'dark:bg-[#20201e]', 'dark:text-white');
+                    btnViewSettings.classList.add('text-stone-600', 'dark:text-stone-400');
+                });
+
+                btnViewSettings.addEventListener('click', function() {
+                    panelEditor.classList.add('hidden');
+                    panelSettings.classList.remove('hidden');
+                    panelSettings.classList.add('block');
+
+                    btnViewSettings.classList.add('bg-white', 'text-stone-900', 'shadow-2xs', 'dark:bg-[#20201e]', 'dark:text-white');
+                    btnViewSettings.classList.remove('text-stone-600', 'dark:text-stone-400');
+                    btnViewEditor.classList.remove('bg-white', 'text-stone-900', 'shadow-2xs', 'dark:bg-[#20201e]', 'dark:text-white');
+                    btnViewEditor.classList.add('text-stone-600', 'dark:text-stone-400');
+                });
             }
 
-            // Image preview
+            // 5. Desktop Focus Mode Toggle
+            const btnToggleFocus = document.getElementById('btn-toggle-focus');
+            const btnFocusLabel = document.getElementById('btn-focus-label');
+            let isFocusMode = false;
+
+            if (btnToggleFocus) {
+                btnToggleFocus.addEventListener('click', function() {
+                    isFocusMode = !isFocusMode;
+                    if (isFocusMode) {
+                        panelSettings.classList.add('lg:hidden');
+                        btnFocusLabel.textContent = 'Keluar Fokus';
+                        btnToggleFocus.classList.add('bg-[#1e3a5f]/10', 'text-[#1e3a5f]', 'dark:bg-white/10', 'dark:text-white');
+                    } else {
+                        panelSettings.classList.remove('lg:hidden');
+                        btnFocusLabel.textContent = 'Fokus';
+                        btnToggleFocus.classList.remove('bg-[#1e3a5f]/10', 'text-[#1e3a5f]', 'dark:bg-white/10', 'dark:text-white');
+                    }
+                });
+            }
+
+            // 6. Dynamic Header Status Badge
+            const statusSelect = document.getElementById('status');
+            const headerBadge = document.getElementById('header-status-badge');
+            const headerText = document.getElementById('header-status-text');
+            const scheduleContainer = document.getElementById('scheduled-at-container');
+
+            function updateStatusBadge() {
+                const val = statusSelect ? statusSelect.value : 'draft';
+                if (!headerBadge || !headerText) return;
+
+                if (val === 'published') {
+                    headerBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300';
+                    headerText.textContent = 'Terbit';
+                } else if (val === 'scheduled') {
+                    headerBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-950/40 dark:text-sky-300';
+                    headerText.textContent = 'Terjadwal';
+                } else if (val === 'archived') {
+                    headerBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300';
+                    headerText.textContent = 'Arsip';
+                } else {
+                    headerBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300';
+                    headerText.textContent = 'Draft';
+                }
+
+                if (scheduleContainer) {
+                    scheduleContainer.classList.toggle('hidden', val !== 'scheduled');
+                }
+            }
+            statusSelect?.addEventListener('change', updateStatusBadge);
+            updateStatusBadge();
+
+            // 7. Cover Image Drag & Drop and Preview Sync
             const gambarInput = document.getElementById('gambar');
             const preview = document.getElementById('preview');
             const previewImg = document.getElementById('preview-img');
+            const canvasContainer = document.getElementById('canvas-cover-container');
+            const canvasImg = document.getElementById('canvas-cover-img');
+            const btnCanvasChange = document.getElementById('btn-canvas-cover-change');
+            const btnCanvasRemove = document.getElementById('btn-canvas-cover-remove');
 
-            gambarInput.addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        previewImg.src = ev.target.result;
-                        preview.classList.remove('hidden');
-                    };
-                    reader.readAsDataURL(file);
-                }
+            function handleCoverFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (previewImg) previewImg.src = e.target.result;
+                    if (preview) preview.classList.remove('hidden');
+                    if (canvasImg) canvasImg.src = e.target.result;
+                    if (canvasContainer) canvasContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            gambarInput?.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) handleCoverFile(e.target.files[0]);
             });
 
-            // Ringkasan character count
-            const ringkasan = document.getElementById('ringkasan');
-            const counter = document.getElementById('ringkasan-count');
+            btnCanvasChange?.addEventListener('click', () => gambarInput?.click());
+            btnCanvasRemove?.addEventListener('click', () => {
+                if (gambarInput) gambarInput.value = '';
+                if (preview) preview.classList.add('hidden');
+                if (canvasContainer) canvasContainer.classList.add('hidden');
+            });
 
-            function updateCount() {
-                counter.textContent = ringkasan.value.length;
-            }
-            ringkasan.addEventListener('input', updateCount);
-            updateCount();
-            // SEO counters
-            const mt = document.getElementById('meta_title'), mtc = document.getElementById('meta-title-count');
-            const md = document.getElementById('meta_description'), mdc = document.getElementById('meta-desc-count');
-            function setCounterFeedback(el, countEl, min, max) {
-                if (!el || !countEl) return;
-                const n = el.value.length;
-                countEl.textContent = `${n}/${max} ideal`;
-                if (n === 0) {
-                    countEl.style.color = '';
-                } else if (n < min || n > max) {
-                    countEl.style.color = '#d97706';
-                } else {
-                    countEl.style.color = '#16a34a';
-                }
-            }
-            function updMt(){ setCounterFeedback(mt, mtc, 30, 60); }
-            function updMd(){ setCounterFeedback(md, mdc, 120, 160); }
-            mt?.addEventListener('input', updMt); md?.addEventListener('input', updMd); updMt(); updMd();
-
-            // Slug helper
+            // 8. Slug Generator & Synchronization
             const judulInput = document.getElementById('judul');
             const slugInput = document.getElementById('slug');
             const btnSyncSlug = document.getElementById('btn-sync-slug');
@@ -727,41 +969,155 @@
                 if (!isSlugEditedManually && slugInput) {
                     slugInput.value = slugify(this.value);
                 }
+                updateSerpPreview();
             });
 
             slugInput?.addEventListener('input', function() {
                 isSlugEditedManually = this.value.trim() !== '';
+                updateSerpPreview();
             });
 
             btnSyncSlug?.addEventListener('click', function() {
                 if (judulInput && slugInput) {
                     slugInput.value = slugify(judulInput.value);
                     isSlugEditedManually = false;
+                    updateSerpPreview();
                 }
             });
 
-            // Status / Scheduling toggle
-            const statusSelect = document.getElementById('status');
-            const scheduleContainer = document.getElementById('scheduled-at-container');
-            if (statusSelect && scheduleContainer) {
-                statusSelect.addEventListener('change', function () {
-                    scheduleContainer.classList.toggle('hidden', this.value !== 'scheduled');
-                });
+            // 9. Topic Search Filter & Selected Counter
+            const topikSearch = document.getElementById('topik-search');
+            const topikChips = document.querySelectorAll('.topik-chip');
+            const topikCheckboxes = document.querySelectorAll('.topik-checkbox');
+            const topikCountEl = document.getElementById('topik-selected-count');
+
+            function updateTopicCount() {
+                const checkedCount = document.querySelectorAll('.topik-checkbox:checked').length;
+                if (topikCountEl) topikCountEl.textContent = checkedCount + ' dipilih';
             }
 
-            // FAQ
+            topikCheckboxes.forEach(cb => cb.addEventListener('change', updateTopicCount));
+            updateTopicCount();
+
+            topikSearch?.addEventListener('input', function() {
+                const q = this.value.toLowerCase().trim();
+                topikChips.forEach(chip => {
+                    const name = chip.dataset.name || '';
+                    chip.style.display = name.includes(q) ? 'inline-flex' : 'none';
+                });
+            });
+
+            // 10. Live SERP Preview & SEO Counters
+            const ringkasanInput = document.getElementById('ringkasan');
+            const ringkasanCount = document.getElementById('ringkasan-count');
+            const metaTitleInput = document.getElementById('meta_title');
+            const metaTitleCount = document.getElementById('meta-title-count');
+            const metaDescInput = document.getElementById('meta_description');
+            const metaDescCount = document.getElementById('meta-desc-count');
+
+            const serpTitlePreview = document.getElementById('serp-title-preview');
+            const serpDescPreview = document.getElementById('serp-desc-preview');
+            const serpUrlPreview = document.getElementById('serp-url-preview');
+
+            function updateSerpPreview() {
+                const title = (metaTitleInput?.value.trim() || judulInput?.value.trim() || 'Judul artikel');
+                const desc = (metaDescInput?.value.trim() || ringkasanInput?.value.trim() || 'Deskripsi atau ringkasan artikel akan tampil di sini.');
+                const slug = slugInput?.value.trim() || 'otomatis-dari-judul';
+
+                if (serpTitlePreview) serpTitlePreview.textContent = title;
+                if (serpDescPreview) serpDescPreview.textContent = desc;
+                if (serpUrlPreview) serpUrlPreview.textContent = 'https://lookathistory.web.id/artikel/' + slug;
+            }
+
+            function setCounter(el, countEl, min, max) {
+                if (!el || !countEl) return;
+                const n = el.value.length;
+                countEl.textContent = `${n}/${max} ideal`;
+                if (n === 0) {
+                    countEl.style.color = '';
+                } else if (n < min || n > max) {
+                    countEl.style.color = '#d97706';
+                } else {
+                    countEl.style.color = '#16a34a';
+                }
+            }
+
+            ringkasanInput?.addEventListener('input', function() {
+                if (ringkasanCount) ringkasanCount.textContent = this.value.length;
+                updateSerpPreview();
+            });
+            metaTitleInput?.addEventListener('input', function() {
+                setCounter(metaTitleInput, metaTitleCount, 30, 60);
+                updateSerpPreview();
+            });
+            metaDescInput?.addEventListener('input', function() {
+                setCounter(metaDescInput, metaDescCount, 120, 160);
+                updateSerpPreview();
+            });
+
+            setCounter(metaTitleInput, metaTitleCount, 30, 60);
+            setCounter(metaDescInput, metaDescCount, 120, 160);
+            updateSerpPreview();
+
+            // SERP Desktop vs Mobile toggle
+            const serpViewDesktop = document.getElementById('serp-view-desktop');
+            const serpViewMobile = document.getElementById('serp-view-mobile');
+            const serpBox = document.getElementById('serp-preview-box');
+
+            serpViewDesktop?.addEventListener('click', function() {
+                serpBox.className = 'rounded-xl border border-stone-200/90 bg-stone-50/50 p-3 text-left dark:border-white/10 dark:bg-black/20';
+                this.classList.add('bg-white', 'text-stone-800', 'shadow-2xs', 'dark:bg-stone-800', 'dark:text-stone-200');
+                this.classList.remove('text-stone-500', 'dark:text-stone-400');
+                serpViewMobile.classList.remove('bg-white', 'text-stone-800', 'shadow-2xs', 'dark:bg-stone-800', 'dark:text-stone-200');
+                serpViewMobile.classList.add('text-stone-500', 'dark:text-stone-400');
+            });
+
+            serpViewMobile?.addEventListener('click', function() {
+                serpBox.className = 'rounded-xl border border-stone-200/90 bg-white p-3 text-left shadow-sm max-w-[280px] mx-auto dark:border-white/10 dark:bg-black/40';
+                this.classList.add('bg-white', 'text-stone-800', 'shadow-2xs', 'dark:bg-stone-800', 'dark:text-stone-200');
+                this.classList.remove('text-stone-500', 'dark:text-stone-400');
+                serpViewDesktop.classList.remove('bg-white', 'text-stone-800', 'shadow-2xs', 'dark:bg-stone-800', 'dark:text-stone-200');
+                serpViewDesktop.classList.add('text-stone-500', 'dark:text-stone-400');
+            });
+
+            // 11. FAQ Builder
             const faqList = document.getElementById('faq-list');
             const faqAdd = document.getElementById('faq-add');
-            function faqIndex(){ return faqList.querySelectorAll('.faq-row').length; }
-            function addFaqRow(q='',a=''){
-                const i = faqIndex();
+            const faqEmptyState = document.getElementById('faq-empty-state');
+
+            function getFaqCount() {
+                return faqList ? faqList.querySelectorAll('.faq-row').length : 0;
+            }
+
+            function addFaqRow(q = '', a = '') {
+                if (!faqList) return;
+                const i = getFaqCount();
+                if (i >= 20) return alert('Maksimal 20 item FAQ.');
+
+                if (faqEmptyState) faqEmptyState.remove();
+
                 const div = document.createElement('div');
-                div.className = 'faq-row rounded-lg border border-stone-200 bg-white p-3 dark:border-white/10 dark:bg-white/[0.03]';
-                div.innerHTML = '<input type="text" name="faq['+i+'][question]" value="'+q.replaceAll('"','&quot;')+'" placeholder="Pertanyaan" class="mb-2 w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200"><textarea name="faq['+i+'][answer]" rows="2" placeholder="Jawaban" class="w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">'+a+'</textarea><button type="button" class="faq-remove mt-2 text-xs font-medium text-red-500 hover:text-red-600">Hapus</button>';
+                div.className = 'faq-row rounded-xl border border-stone-200 bg-stone-50/50 p-3 dark:border-white/10 dark:bg-white/[0.02] space-y-2';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-stone-500">FAQ #${i + 1}</span>
+                        <button type="button" class="faq-remove text-xs font-semibold text-red-500 hover:text-red-700">Hapus</button>
+                    </div>
+                    <input type="text" name="faq[${i}][question]" value="${q.replaceAll('"', '&quot;')}" placeholder="Pertanyaan..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">
+                    <textarea name="faq[${i}][answer]" rows="2" placeholder="Jawaban..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 outline-none focus:border-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200">${a}</textarea>
+                `;
                 faqList.appendChild(div);
             }
-            faqAdd.addEventListener('click', function(){ if(faqIndex()<20) addFaqRow(); });
-            faqList.addEventListener('click', function(e){ if(e.target.classList.contains('faq-remove')) e.target.closest('.faq-row').remove(); });
+
+            faqAdd?.addEventListener('click', () => addFaqRow());
+            faqList?.addEventListener('click', function(e) {
+                if (e.target.classList.contains('faq-remove')) {
+                    e.target.closest('.faq-row').remove();
+                    if (getFaqCount() === 0 && faqList) {
+                        faqList.innerHTML = '<div id="faq-empty-state" class="py-8 text-center text-xs text-stone-400">Belum ada FAQ. Klik "+ Tambah FAQ" di atas jika diperlukan.</div>';
+                    }
+                }
+            });
         });
     </script>
 

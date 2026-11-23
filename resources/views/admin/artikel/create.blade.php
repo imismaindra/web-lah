@@ -339,17 +339,36 @@
                 <div class="space-y-3">
                     <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">SEO</h3>
                     <div>
-                        <label for="meta_title" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Title <span class="font-normal text-stone-400">(opsional)</span></label>
+                        <label for="focus_keyword" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Kata Kunci Utama <span class="font-normal text-stone-400">(focus keyword)</span></label>
+                        <input type="text" id="focus_keyword" name="focus_keyword" value="{{ old('focus_keyword') }}" maxlength="100" placeholder="Contoh: perjanjian sevres" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                        @error('focus_keyword')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="meta_keywords" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Keywords <span class="font-normal text-stone-400">(opsional, pisahkan dengan koma)</span></label>
+                        <input type="text" id="meta_keywords" name="meta_keywords" value="{{ old('meta_keywords') }}" maxlength="255" placeholder="Contoh: perjanjian sevres, kekaisaran ottoman, mustafa kemal" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                        @error('meta_keywords')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="meta_title" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Title <span class="font-normal text-stone-400">(opsional, 30–60 karakter)</span></label>
                         <input type="text" id="meta_title" name="meta_title" value="{{ old('meta_title') }}" maxlength="255" placeholder="Kosongkan = pakai judul" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-title-count">0</span>/60 ideal, 255 max</p>
+                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-title-count">0</span>/60 ideal</p>
                         @error('meta_title')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label for="meta_description" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Description <span class="font-normal text-stone-400">(opsional)</span></label>
+                        <label for="meta_description" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Description <span class="font-normal text-stone-400">(opsional, 120–160 karakter)</span></label>
                         <textarea id="meta_description" name="meta_description" rows="3" maxlength="300" placeholder="Kosongkan = pakai ringkasan" class="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">{{ old('meta_description') }}</textarea>
-                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-desc-count">0</span>/160 ideal, 300 max</p>
+                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-desc-count">0</span>/160 ideal</p>
                         @error('meta_description')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                     </div>
+                    <div>
+                        <label for="canonical_url" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Canonical URL <span class="font-normal text-stone-400">(opsional)</span></label>
+                        <input type="url" id="canonical_url" name="canonical_url" value="{{ old('canonical_url') }}" placeholder="https://..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                        @error('canonical_url')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer pt-1">
+                        <input type="checkbox" name="noindex" value="1" {{ old('noindex') ? 'checked' : '' }} class="h-4 w-4 rounded border-stone-300 text-[#1e3a5f] focus:ring-[#1e3a5f]/20">
+                        <span class="text-xs text-stone-600 dark:text-stone-300">Noindex (cegah halaman diindeks mesin pencari)</span>
+                    </label>
                 </div>
 
                 <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
@@ -395,6 +414,18 @@
                     @error('gambar')
                         <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
                     @enderror
+                    <div class="mt-3 space-y-2">
+                        <div>
+                            <label for="cover_alt" class="mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400">Alt Text Cover <span class="font-normal text-stone-400">(SEO & Aksesibilitas)</span></label>
+                            <input type="text" id="cover_alt" name="cover_alt" value="{{ old('cover_alt') }}" maxlength="150" placeholder="Deskripsikan gambar cover secara spesifik" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                            @error('cover_alt')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="cover_caption" class="mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400">Caption Cover <span class="font-normal text-stone-400">(opsional)</span></label>
+                            <input type="text" id="cover_caption" name="cover_caption" value="{{ old('cover_caption') }}" maxlength="255" placeholder="Keterangan gambar / kredit fotografer" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                            @error('cover_caption')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -523,34 +554,65 @@
                 }
             });
 
-            // Quill image upload handler
+            // Quill image upload helper and handlers
+            function uploadAndInsertImage(file) {
+                const range = quill.getSelection(true) || { index: quill.getLength(), length: 0 };
+                const form = new FormData();
+                form.append('file', file);
+                form.append('_token', '{{ csrf_token() }}');
+
+                fetch('{{ route("admin.upload.store") }}', {
+                    method: 'POST',
+                    body: form,
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    const caption = prompt('Caption gambar (opsional, bisa dikosongkan):', '') || '';
+                    quill.insertEmbed(range.index, 'figure', { src: data.url, caption: caption });
+                    quill.setSelection(range.index + 1, 0);
+                    konten.value = quill.root.innerHTML;
+                })
+                .catch(function() {
+                    alert('Gagal mengunggah gambar.');
+                });
+            }
+
             quill.getModule('toolbar').addHandler('image', function() {
                 const input = document.createElement('input');
                 input.type = 'file';
                 input.accept = 'image/*';
                 input.onchange = function() {
-                    const file = input.files[0];
-                    if (!file) return;
-                    const range = quill.getSelection(true);
-                    const form = new FormData();
-                    form.append('file', file);
-                    form.append('_token', '{{ csrf_token() }}');
-
-                    fetch('{{ route("admin.upload.store") }}', {
-                        method: 'POST',
-                        body: form,
-                    })
-                    .then(function(response) { return response.json(); })
-                    .then(function(data) {
-                        const caption = prompt('Caption gambar (opsional, bisa dikosongkan):', '') || '';
-                        quill.insertEmbed(range.index, 'figure', { src: data.url, caption: caption });
-                        quill.setSelection(range.index + 1, 0);
-                    })
-                    .catch(function() {
-                        alert('Gagal mengunggah gambar.');
-                    });
+                    if (input.files && input.files[0]) {
+                        uploadAndInsertImage(input.files[0]);
+                    }
                 };
                 input.click();
+            });
+
+            quill.root.addEventListener('paste', function(e) {
+                const clipboardData = e.clipboardData || window.clipboardData;
+                if (!clipboardData || !clipboardData.items) return;
+
+                for (let i = 0; i < clipboardData.items.length; i++) {
+                    const item = clipboardData.items[i];
+                    if (item.type.indexOf('image') !== -1) {
+                        e.preventDefault();
+                        const file = item.getAsFile();
+                        if (file) {
+                            uploadAndInsertImage(file);
+                        }
+                        break;
+                    }
+                }
+            });
+
+            quill.root.addEventListener('drop', function(e) {
+                if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.indexOf('image') !== -1) {
+                    e.preventDefault();
+                    uploadAndInsertImage(file);
+                }
             });
 
             function wrapCaption() {
@@ -632,8 +694,20 @@
             // SEO counters
             const mt = document.getElementById('meta_title'), mtc = document.getElementById('meta-title-count');
             const md = document.getElementById('meta_description'), mdc = document.getElementById('meta-desc-count');
-            function updMt(){ if(mt&&mtc) mtc.textContent = mt.value.length; }
-            function updMd(){ if(md&&mdc) mdc.textContent = md.value.length; }
+            function setCounterFeedback(el, countEl, min, max) {
+                if (!el || !countEl) return;
+                const n = el.value.length;
+                countEl.textContent = `${n}/${max} ideal`;
+                if (n === 0) {
+                    countEl.style.color = '';
+                } else if (n < min || n > max) {
+                    countEl.style.color = '#d97706';
+                } else {
+                    countEl.style.color = '#16a34a';
+                }
+            }
+            function updMt(){ setCounterFeedback(mt, mtc, 30, 60); }
+            function updMd(){ setCounterFeedback(md, mdc, 120, 160); }
             mt?.addEventListener('input', updMt); md?.addEventListener('input', updMd); updMt(); updMd();
 
             // Slug helper

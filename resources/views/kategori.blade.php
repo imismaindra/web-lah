@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="google-adsense-account" content="ca-pub-9007848909516103">
 
-        <title>{{ $kategori->nama }} | Artikel Sejarah | {{ config('app.name', 'Look at History') }}</title>
+        <title>{{ \App\Support\Seo::title($kategori->nama . ' | Artikel Sejarah') }}</title>
 
         @include('partials.seo', [
             'title' => $kategori->nama . ' | Artikel Sejarah | Look at History',

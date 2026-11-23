@@ -54,7 +54,7 @@
                         <button type="submit" class="w-full text-left rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">Keluar</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="block rounded-lg bg-stone-900 px-3 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200">Masuk</a>
+                    <a href="{{ route('login') }}" rel="nofollow" class="block rounded-lg bg-stone-900 px-3 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200">Masuk</a>
                 @endauth
             @endif
         </div>

@@ -55,7 +55,7 @@ class SearchController extends Controller
             $builder->whereRaw('MATCH(judul, ringkasan, konten) AGAINST(? IN BOOLEAN MODE)', [$sanitized]);
         }
 
-        $results = $builder->latest()->take(6)->get()->map(fn ($artikel) => [
+        $results = $builder->latest('published_at')->take(6)->get()->map(fn ($artikel) => [
             'id' => $artikel->id,
             'judul' => $artikel->judul,
             'slug' => $artikel->slug,
@@ -90,7 +90,7 @@ class SearchController extends Controller
         $builder->when($kategoriId, fn ($q) => $q->where('kategori_id', $kategoriId))
             ->when($eraId, fn ($q) => $q->where('era_id', $eraId))
             ->when($topikId, fn ($q) => $q->whereRelation('topiks', 'topiks.id', $topikId))
-            ->when($sort === 'populer', fn ($q) => $q->orderByDesc('views'), fn ($q) => $q->latest());
+            ->when($sort === 'populer', fn ($q) => $q->orderByDesc('views'), fn ($q) => $q->latest('published_at'));
 
         return $builder->paginate(12)->withQueryString();
     }

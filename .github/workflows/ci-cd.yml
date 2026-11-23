@@ -154,6 +154,7 @@ jobs:
           cd "$APP_PATH"
 
           $PHP_BIN artisan down --retry=15 || true
+          trap '$PHP_BIN artisan up || true' EXIT
 
           git fetch origin main
           git reset --hard origin/main

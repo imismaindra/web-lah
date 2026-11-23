@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\ContentClusterService;
+use App\Services\ExtractBase64Images;
 use App\Services\ImageOptimizer;
 use App\Services\SlugService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,14 +28,23 @@ class Artikel extends Model
         'judul',
         'meta_title',
         'meta_description',
+        'focus_keyword',
+        'meta_keywords',
+        'canonical_url',
+        'noindex',
         'slug',
         'ringkasan',
         'konten',
         'reading_time',
         'faq',
+        'references',
         'gambar',
+        'cover_alt',
+        'cover_caption',
+        'og_image',
         'status',
         'published_at',
+        'content_updated_at',
         'views',
     ];
 
@@ -44,8 +54,11 @@ class Artikel extends Model
             'views' => 'integer',
             'reading_time' => 'integer',
             'is_pillar' => 'boolean',
+            'noindex' => 'boolean',
             'faq' => 'array',
+            'references' => 'array',
             'published_at' => 'datetime',
+            'content_updated_at' => 'datetime',
         ];
     }
 
@@ -63,6 +76,16 @@ class Artikel extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Artikel $artikel) {
+            if ($artikel->isDirty(['judul', 'konten', 'meta_title', 'meta_description', 'meta_keywords', 'ringkasan'])) {
+                $artikel->content_updated_at = now();
+            }
+
+            if ($artikel->isDirty('konten') && str_contains((string) $artikel->konten, 'data:image/')) {
+                $artikel->konten = app(ExtractBase64Images::class)->handle((string) $artikel->konten);
+            }
+        });
+
         static::creating(function (Artikel $artikel) {
             $artikel->slug = SlugService::generateUnique(
                 self::class,

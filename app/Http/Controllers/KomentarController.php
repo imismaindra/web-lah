@@ -10,7 +10,7 @@ class KomentarController extends Controller
 {
     public function store(Request $request, Artikel $artikel): RedirectResponse
     {
-        if ($artikel->status !== 'published') {
+        if (! $artikel->isPublished()) {
             abort(404);
         }
 

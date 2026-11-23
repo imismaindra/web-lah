@@ -5,7 +5,7 @@
         @include('partials.theme-init')
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="google-adsense-account" content="ca-pub-9007848909516103">
-        <title>Hasil Pencarian: {{ $query ?? '' }} | {{ config('app.name', 'Look at History') }}</title>
+        <title>{{ \App\Support\Seo::title('Hasil Pencarian: ' . ($query ?? '')) }}</title>
         @include('partials.seo', [
             'title' => 'Hasil Pencarian: ' . ($query ?? ''),
             'description' => $total > 0 ? "Ditemukan {$total} artikel untuk \"{$query}\"" : "Tidak ada hasil untuk \"{$query}\"",

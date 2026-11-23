@@ -38,6 +38,7 @@
     $section = $section ?? null;
     $tags = $tags ?? [];
     $schema = $schema ?? null;
+    $schemas = $schemas ?? ($schema ? [$schema] : []);
     $keywords = $keywords ?? ($tags ? implode(', ', $tags) : null);
     $isHomepage = $isHomepage ?? false;
 @endphp
@@ -152,9 +153,11 @@
 </script>
 @endif
 
-@if ($schema)
-<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@foreach ($schemas as $s)
+@if ($s)
+<script type="application/ld+json">{!! json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endif
+@endforeach
 
 <script type="application/ld+json">{!! json_encode([
     '@context' => 'https://schema.org',

@@ -39,12 +39,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $featuredArtikel = Artikel::with('kategori')
         ->published()
-        ->latest()
+        ->latest('published_at')
         ->first();
 
     $latestArtikels = Artikel::with('kategori')
         ->published()
-        ->latest()
+        ->latest('published_at')
         ->skip(1)
         ->take(6)
         ->get();
@@ -71,7 +71,7 @@ Route::get('/', function () {
     $kategoriSorotan = Kategori::withCount(['artikel' => fn ($q) => $q->published()])
         ->whereHas('artikel', fn ($q) => $q->published())
         ->orderByDesc('artikel_count')->take(3)->get()
-        ->load(['artikel' => fn ($q) => $q->published()->latest()->take(3)->with('kategori')]);
+        ->load(['artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori')]);
 
     $totalArtikels = Artikel::published()->count();
 
@@ -153,7 +153,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/sitemap.xml', function () {
     $publishedArticles = fn ($query) => $query->published();
 
-    $artikels = Artikel::published()->latest()->get();
+    $artikels = Artikel::published()->latest('published_at')->get();
     $latestArticleUpdate = $artikels->max('updated_at');
 
     $kategoris = Kategori::query()
@@ -220,7 +220,7 @@ Route::get('/sitemap.xml', function () {
     $articleUrls = $artikels->map(function ($artikel) {
         $entry = [
             'url' => route('artikel.show', $artikel),
-            'lastmod' => $artikel->updated_at?->toAtomString(),
+            'lastmod' => ($artikel->content_updated_at ?? $artikel->updated_at)?->toAtomString(),
             'changefreq' => 'weekly',
             'priority' => '0.8',
         ];
@@ -276,7 +276,7 @@ Route::get('/sitemap.xml', function () {
 })->name('sitemap');
 
 Route::get('/feed', function () {
-    $artikels = Artikel::published()->latest()->take(20)->get();
+    $artikels = Artikel::published()->latest('published_at')->take(20)->get();
 
     return response()->view('rss', compact('artikels'))->header('Content-Type', 'application/xml');
 })->name('feed');
@@ -290,7 +290,7 @@ Route::get('/kategori', function () {
         ->orderByDesc('artikel_count')
         ->get()
         ->load([
-            'artikel' => fn ($q) => $q->published()->latest()->take(3)->with('kategori'),
+            'artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori'),
         ]);
 
     return view('kategori-index', compact('kategoris'));
@@ -299,7 +299,7 @@ Route::get('/kategori', function () {
 Route::get('/kategori/{kategori:slug}', function (Kategori $kategori) {
     $artikels = $kategori->artikel()
         ->published()
-        ->latest()
+        ->latest('published_at')
         ->paginate(9);
 
     return view('kategori', compact('kategori', 'artikels'));
@@ -308,7 +308,7 @@ Route::get('/kategori/{kategori:slug}', function (Kategori $kategori) {
 Route::get('/era/{era:slug}', function (Era $era) {
     $artikels = $era->artikel()
         ->published()
-        ->latest()
+        ->latest('published_at')
         ->paginate(9);
 
     return view('era', compact('era', 'artikels'));
@@ -317,7 +317,7 @@ Route::get('/era/{era:slug}', function (Era $era) {
 Route::get('/topik/{topik:slug}', function (Topik $topik) {
     $artikels = $topik->artikel()
         ->published()
-        ->latest()
+        ->latest('published_at')
         ->paginate(9);
 
     return view('topik', compact('topik', 'artikels'));
@@ -327,7 +327,7 @@ Route::get('/penulis/{penulis:slug}', function (Penulis $penulis) {
     $artikels = $penulis->artikel()
         ->with('kategori')
         ->published()
-        ->latest()
+        ->latest('published_at')
         ->paginate(9);
 
     $penulis->loadCount(['artikel' => fn ($q) => $q->published()]);
@@ -346,7 +346,7 @@ Route::get('/artikel', function (Request $request) {
         ->when($kategoriId, fn ($q) => $q->where('kategori_id', $kategoriId))
         ->when($eraId, fn ($q) => $q->where('era_id', $eraId))
         ->when($topikId, fn ($q) => $q->whereRelation('topiks', 'topiks.id', $topikId))
-        ->when($request->urut === 'populer', fn ($q) => $q->orderByDesc('views'), fn ($q) => $q->latest())
+        ->when($request->urut === 'populer', fn ($q) => $q->orderByDesc('views'), fn ($q) => $q->latest('published_at'))
         ->paginate(9)
         ->withQueryString();
 

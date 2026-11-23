@@ -25,17 +25,24 @@ class ImageOptimizer
      */
     public function optimizeAndStore(UploadedFile $file, string $directory = 'artikel', int $maxWidth = 1200, int $quality = 80): string
     {
-        $image = $this->manager->decode($file);
+        return $this->optimizeAndStoreBinary($file->get(), $directory, $maxWidth, $quality);
+    }
 
-        // Resize if width exceeds maxWidth, maintaining aspect ratio
+    /**
+     * Optimize and store raw image binary data as WebP.
+     */
+    public function optimizeAndStoreBinary(string $binaryData, string $directory = 'artikel/konten', int $maxWidth = 1200, int $quality = 80): string
+    {
+        $image = $this->manager->decode($binaryData);
+
         if ($image->width() > $maxWidth) {
             $image->scale(width: $maxWidth);
         }
 
-        // Convert to WebP for better compression
         $filename = Str::uuid().'.webp';
         $path = $directory.'/'.$filename;
 
+        Storage::disk('public')->makeDirectory($directory);
         $image->encode(new WebpEncoder($quality))->save(storage_path('app/public/'.$path));
 
         return $path;

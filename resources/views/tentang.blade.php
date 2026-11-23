@@ -5,7 +5,7 @@
         @include('partials.theme-init')
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Tentang | {{ config('app.name', 'Look at History') }}</title>
+        <title>{{ \App\Support\Seo::title('Tentang') }}</title>
 
         @include('partials.seo', [
             'title' => 'Tentang | ' . config('app.name', 'Look at History'),

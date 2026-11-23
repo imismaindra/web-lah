@@ -185,4 +185,40 @@ class SeoBreadcrumbInternalLinkTest extends TestCase
         $sitemapXml = simplexml_load_string($sitemapResponse->getContent());
         $this->assertNotFalse($sitemapXml, 'Sitemap is not valid XML.');
     }
+
+    public function test_article_renders_meta_keywords_canonical_and_noindex(): void
+    {
+        $artikel = $this->createArtikel([
+            'judul' => 'Uji Meta Keywords dan Canonical',
+            'meta_keywords' => 'sejarah kuno, peradaban mesir, piramida',
+            'canonical_url' => 'https://lookathistory.web.id/artikel/uji-canonical',
+            'noindex' => true,
+            'faq' => [
+                ['question' => 'Kapan piramida dibangun?', 'answer' => 'Sekitar 2500 SM.'],
+            ],
+        ]);
+
+        $response = $this->get(route('artikel.show', $artikel));
+
+        $response->assertOk()
+            ->assertSee('<meta name="keywords" content="sejarah kuno, peradaban mesir, piramida">', false)
+            ->assertSee('<link rel="canonical" href="https://lookathistory.web.id/artikel/uji-canonical">', false)
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('"@type":"FAQPage"', false)
+            ->assertSee('"name":"Kapan piramida dibangun?"', false);
+    }
+
+    public function test_sitemap_uses_content_updated_at_when_present(): void
+    {
+        $artikel = $this->createArtikel([
+            'judul' => 'Artikel Sitemap Content Updated',
+            'content_updated_at' => now()->subDays(2),
+        ]);
+
+        $response = $this->get(route('sitemap'));
+        $response->assertOk();
+
+        $content = $response->getContent();
+        $this->assertStringContainsString($artikel->content_updated_at->toAtomString(), $content);
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\Era;
 use App\Models\Kategori;
 use App\Models\Topik;
 use App\Services\ImageOptimizer;
+use App\Services\SeoAudit;
 use App\Services\SlugService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,11 @@ class ArtikelController extends Controller
 
     public function index(Request $request): View
     {
+        Artikel::where('status', 'scheduled')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->update(['status' => 'published']);
+
         $baseQuery = Artikel::query();
 
         if (! auth()->user()->hasRole('admin')) {
@@ -118,11 +124,20 @@ class ArtikelController extends Controller
             'slug' => 'nullable|string|max:255',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:300',
+            'focus_keyword' => 'nullable|string|max:100',
+            'meta_keywords' => 'nullable|string|max:255',
+            'canonical_url' => 'nullable|url|max:255',
+            'noindex' => 'nullable|boolean',
+            'cover_alt' => 'nullable|string|max:150',
+            'cover_caption' => 'nullable|string|max:255',
             'ringkasan' => 'nullable|string|max:1000',
             'konten' => 'required|string',
             'faq' => 'nullable|array|max:20',
             'faq.*.question' => 'required_with:faq|string|max:255',
             'faq.*.answer' => 'required_with:faq|string|max:2000',
+            'references' => 'nullable|array|max:20',
+            'references.*.title' => 'required_with:references|string|max:255',
+            'references.*.url' => 'nullable|url|max:500',
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'status' => 'required|in:draft,published,scheduled,archived',
             'published_at' => 'nullable|required_if:status,scheduled|date',
@@ -130,6 +145,7 @@ class ArtikelController extends Controller
 
         $isPillar = $request->boolean('is_pillar');
         $validated['is_pillar'] = $isPillar;
+        $validated['noindex'] = $request->boolean('noindex');
         $validated['pillar_id'] = $isPillar ? null : ($request->filled('pillar_id') ? (int) $request->input('pillar_id') : null);
 
         if ($validated['status'] === 'published' && empty($validated['published_at'])) {
@@ -138,6 +154,10 @@ class ArtikelController extends Controller
 
         $validated['faq'] = collect($validated['faq'] ?? [])
             ->filter(fn ($f) => filled($f['question'] ?? null) && filled($f['answer'] ?? null))
+            ->values()->all() ?: null;
+
+        $validated['references'] = collect($validated['references'] ?? [])
+            ->filter(fn ($r) => filled($r['title'] ?? null))
             ->values()->all() ?: null;
 
         $validated['slug'] = SlugService::generateUnique(
@@ -171,7 +191,9 @@ class ArtikelController extends Controller
         $pillars = Artikel::pillars()->where('id', '!=', $artikel->id)->orderBy('judul')->get(['id', 'judul', 'slug']);
         $artikel->load(['topiks', 'pillar', 'outgoingLinks']);
 
-        return view('admin.artikel.edit', compact('artikel', 'kategoris', 'eras', 'topiks', 'pillars'));
+        $seoAudit = app(SeoAudit::class)->run($artikel);
+
+        return view('admin.artikel.edit', compact('artikel', 'kategoris', 'eras', 'topiks', 'pillars', 'seoAudit'));
     }
 
     public function update(Request $request, Artikel $artikel): RedirectResponse
@@ -189,11 +211,20 @@ class ArtikelController extends Controller
             'slug' => 'nullable|string|max:255',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:300',
+            'focus_keyword' => 'nullable|string|max:100',
+            'meta_keywords' => 'nullable|string|max:255',
+            'canonical_url' => 'nullable|url|max:255',
+            'noindex' => 'nullable|boolean',
+            'cover_alt' => 'nullable|string|max:150',
+            'cover_caption' => 'nullable|string|max:255',
             'ringkasan' => 'nullable|string|max:1000',
             'konten' => 'required|string',
             'faq' => 'nullable|array|max:20',
             'faq.*.question' => 'required_with:faq|string|max:255',
             'faq.*.answer' => 'required_with:faq|string|max:2000',
+            'references' => 'nullable|array|max:20',
+            'references.*.title' => 'required_with:references|string|max:255',
+            'references.*.url' => 'nullable|url|max:500',
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'status' => 'required|in:draft,published,scheduled,archived',
             'published_at' => 'nullable|required_if:status,scheduled|date',
@@ -201,6 +232,7 @@ class ArtikelController extends Controller
 
         $isPillar = $request->boolean('is_pillar');
         $validated['is_pillar'] = $isPillar;
+        $validated['noindex'] = $request->boolean('noindex');
         $validated['pillar_id'] = ($isPillar || (int) $request->input('pillar_id') === (int) $artikel->id)
             ? null
             : ($request->filled('pillar_id') ? (int) $request->input('pillar_id') : null);
@@ -211,6 +243,10 @@ class ArtikelController extends Controller
 
         $validated['faq'] = collect($validated['faq'] ?? [])
             ->filter(fn ($f) => filled($f['question'] ?? null) && filled($f['answer'] ?? null))
+            ->values()->all() ?: null;
+
+        $validated['references'] = collect($validated['references'] ?? [])
+            ->filter(fn ($r) => filled($r['title'] ?? null))
             ->values()->all() ?: null;
 
         if ($request->has('slug')) {

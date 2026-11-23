@@ -349,6 +349,64 @@ class P2FiturTest extends TestCase
         $this->assertSame(1, $artikel->reading_time);
     }
 
+    public function test_pengunjung_bisa_berkomentar_di_artikel_terjadwal_yang_sudah_tayang(): void
+    {
+        $artikel = $this->createArtikel([
+            'judul' => 'Artikel Terjadwal Sudah Tayang',
+            'status' => 'scheduled',
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $this->post('/artikel/'.$artikel->slug.'/komentar', [
+            'nama' => 'Budi',
+            'isi' => 'Komentar pada artikel terjadwal.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('komentars', [
+            'artikel_id' => $artikel->id,
+            'nama' => 'Budi',
+            'isi' => 'Komentar pada artikel terjadwal.',
+        ]);
+    }
+
+    public function test_admin_index_mengubah_status_artikel_terjadwal_yang_sudah_waktunya(): void
+    {
+        $admin = $this->makeUser('admin');
+        $artikel = $this->createArtikel([
+            'judul' => 'Artikel Terjadwal Belum Diconvert',
+            'status' => 'scheduled',
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.artikel.index'))->assertOk();
+
+        $this->assertSame('published', $artikel->fresh()->status);
+    }
+
+    public function test_artikel_diurutkan_berdasarkan_published_at(): void
+    {
+        $artikelLamaTapiBaruTerbit = $this->createArtikel([
+            'judul' => 'Artikel Dibuat Dulu Terbit Terkini',
+            'created_at' => now()->subDays(10),
+            'published_at' => now(),
+            'status' => 'published',
+        ]);
+
+        $artikelBaruTapiTerbitDulu = $this->createArtikel([
+            'judul' => 'Artikel Dibuat Kemarin Terbit Kemarin',
+            'created_at' => now()->subDay(),
+            'published_at' => now()->subDay(),
+            'status' => 'published',
+        ]);
+
+        $response = $this->get(route('artikel.index'));
+        $response->assertOk();
+        $response->assertSeeInOrder([
+            'Artikel Dibuat Dulu Terbit Terkini',
+            'Artikel Dibuat Kemarin Terbit Kemarin',
+        ]);
+    }
+
     public function test_sitemap_hanya_memuat_topik_dengan_artikel_publikasi(): void
     {
         $artikel = $this->createArtikel();

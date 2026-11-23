@@ -366,18 +366,65 @@
                 <div class="space-y-3">
                     <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">SEO</h3>
                     <div>
-                        <label for="meta_title" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Title <span class="font-normal text-stone-400">(opsional)</span></label>
+                        <label for="focus_keyword" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Kata Kunci Utama <span class="font-normal text-stone-400">(focus keyword)</span></label>
+                        <input type="text" id="focus_keyword" name="focus_keyword" value="{{ old('focus_keyword', $artikel->focus_keyword) }}" maxlength="100" placeholder="Contoh: perjanjian sevres" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                        @error('focus_keyword')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="meta_keywords" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Keywords <span class="font-normal text-stone-400">(opsional, pisahkan dengan koma)</span></label>
+                        <input type="text" id="meta_keywords" name="meta_keywords" value="{{ old('meta_keywords', $artikel->meta_keywords) }}" maxlength="255" placeholder="Contoh: perjanjian sevres, kekaisaran ottoman, mustafa kemal" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                        @error('meta_keywords')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="meta_title" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Title <span class="font-normal text-stone-400">(opsional, 30–60 karakter)</span></label>
                         <input type="text" id="meta_title" name="meta_title" value="{{ old('meta_title', $artikel->meta_title) }}" maxlength="255" placeholder="Kosongkan = pakai judul" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
-                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-title-count">{{ strlen(old('meta_title', $artikel->meta_title ?? '')) }}</span>/60 ideal, 255 max</p>
+                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-title-count">{{ strlen(old('meta_title', $artikel->meta_title ?? '')) }}</span>/60 ideal</p>
                         @error('meta_title')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label for="meta_description" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Description <span class="font-normal text-stone-400">(opsional)</span></label>
+                        <label for="meta_description" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Meta Description <span class="font-normal text-stone-400">(opsional, 120–160 karakter)</span></label>
                         <textarea id="meta_description" name="meta_description" rows="3" maxlength="300" placeholder="Kosongkan = pakai ringkasan" class="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">{{ old('meta_description', $artikel->meta_description) }}</textarea>
-                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-desc-count">{{ strlen(old('meta_description', $artikel->meta_description ?? '')) }}</span>/160 ideal, 300 max</p>
+                        <p class="mt-1 text-right text-[10px] text-stone-300 dark:text-stone-600"><span id="meta-desc-count">{{ strlen(old('meta_description', $artikel->meta_description ?? '')) }}</span>/160 ideal</p>
                         @error('meta_description')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                     </div>
+                    <div>
+                        <label for="canonical_url" class="mb-1.5 block text-xs font-medium text-stone-500 dark:text-stone-400">Canonical URL <span class="font-normal text-stone-400">(opsional)</span></label>
+                        <input type="url" id="canonical_url" name="canonical_url" value="{{ old('canonical_url', $artikel->canonical_url) }}" placeholder="https://..." class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                        @error('canonical_url')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer pt-1">
+                        <input type="checkbox" name="noindex" value="1" {{ old('noindex', $artikel->noindex) ? 'checked' : '' }} class="h-4 w-4 rounded border-stone-300 text-[#1e3a5f] focus:ring-[#1e3a5f]/20">
+                        <span class="text-xs text-stone-600 dark:text-stone-300">Noindex (cegah halaman diindeks mesin pencari)</span>
+                    </label>
                 </div>
+
+                @if (! empty($seoAudit))
+                <div class="rounded-xl border border-stone-200/80 bg-stone-50/50 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Audit SEO</h4>
+                        <span class="text-[11px] font-medium text-stone-400">{{ count($seoAudit) }} Pemeriksaan</span>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        @foreach ($seoAudit as $check)
+                            <div class="flex items-start gap-2">
+                                @if ($check['level'] === 'ok')
+                                    <svg class="h-4 w-4 shrink-0 text-emerald-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    <span class="text-stone-700 dark:text-stone-300">{{ $check['msg'] }}</span>
+                                @elseif ($check['level'] === 'error')
+                                    <svg class="h-4 w-4 shrink-0 text-red-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    <span class="text-red-600 dark:text-red-400 font-medium">{{ $check['msg'] }}</span>
+                                @elseif ($check['level'] === 'warn')
+                                    <svg class="h-4 w-4 shrink-0 text-amber-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                    <span class="text-amber-700 dark:text-amber-400">{{ $check['msg'] }}</span>
+                                @else
+                                    <svg class="h-4 w-4 shrink-0 text-sky-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                                    <span class="text-stone-500 dark:text-stone-400">{{ $check['msg'] }}</span>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
 
                 <div class="h-px bg-stone-200/60 dark:bg-white/[0.06]"></div>
 
@@ -425,6 +472,18 @@
                     @error('gambar')
                         <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
                     @enderror
+                    <div class="mt-3 space-y-2">
+                        <div>
+                            <label for="cover_alt" class="mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400">Alt Text Cover <span class="font-normal text-stone-400">(SEO & Aksesibilitas)</span></label>
+                            <input type="text" id="cover_alt" name="cover_alt" value="{{ old('cover_alt', $artikel->cover_alt) }}" maxlength="150" placeholder="Deskripsikan gambar cover secara spesifik" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                            @error('cover_alt')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="cover_caption" class="mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400">Caption Cover <span class="font-normal text-stone-400">(opsional)</span></label>
+                            <input type="text" id="cover_caption" name="cover_caption" value="{{ old('cover_caption', $artikel->cover_caption) }}" maxlength="255" placeholder="Keterangan gambar / kredit fotografer" class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20">
+                            @error('cover_caption')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Divider --}}
@@ -577,34 +636,65 @@
                 }
             });
 
-            // Quill image upload handler
+            // Quill image upload helper and handlers
+            function uploadAndInsertImage(file) {
+                const range = quill.getSelection(true) || { index: quill.getLength(), length: 0 };
+                const form = new FormData();
+                form.append('file', file);
+                form.append('_token', '{{ csrf_token() }}');
+
+                fetch('{{ route("admin.upload.store") }}', {
+                    method: 'POST',
+                    body: form,
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    const caption = prompt('Caption gambar (opsional, bisa dikosongkan):', '') || '';
+                    quill.insertEmbed(range.index, 'figure', { src: data.url, caption: caption });
+                    quill.setSelection(range.index + 1, 0);
+                    konten.value = quill.root.innerHTML;
+                })
+                .catch(function() {
+                    alert('Gagal mengunggah gambar.');
+                });
+            }
+
             quill.getModule('toolbar').addHandler('image', function() {
                 const input = document.createElement('input');
                 input.type = 'file';
                 input.accept = 'image/*';
                 input.onchange = function() {
-                    const file = input.files[0];
-                    if (!file) return;
-                    const range = quill.getSelection(true);
-                    const form = new FormData();
-                    form.append('file', file);
-                    form.append('_token', '{{ csrf_token() }}');
-
-                    fetch('{{ route("admin.upload.store") }}', {
-                        method: 'POST',
-                        body: form,
-                    })
-                    .then(function(response) { return response.json(); })
-                    .then(function(data) {
-                        const caption = prompt('Caption gambar (opsional, bisa dikosongkan):', '') || '';
-                        quill.insertEmbed(range.index, 'figure', { src: data.url, caption: caption });
-                        quill.setSelection(range.index + 1, 0);
-                    })
-                    .catch(function() {
-                        alert('Gagal mengunggah gambar.');
-                    });
+                    if (input.files && input.files[0]) {
+                        uploadAndInsertImage(input.files[0]);
+                    }
                 };
                 input.click();
+            });
+
+            quill.root.addEventListener('paste', function(e) {
+                const clipboardData = e.clipboardData || window.clipboardData;
+                if (!clipboardData || !clipboardData.items) return;
+
+                for (let i = 0; i < clipboardData.items.length; i++) {
+                    const item = clipboardData.items[i];
+                    if (item.type.indexOf('image') !== -1) {
+                        e.preventDefault();
+                        const file = item.getAsFile();
+                        if (file) {
+                            uploadAndInsertImage(file);
+                        }
+                        break;
+                    }
+                }
+            });
+
+            quill.root.addEventListener('drop', function(e) {
+                if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.indexOf('image') !== -1) {
+                    e.preventDefault();
+                    uploadAndInsertImage(file);
+                }
             });
 
             function wrapCaption() {
@@ -681,10 +771,23 @@
                 counter.textContent = ringkasan.value.length;
             }
             ringkasan.addEventListener('input', updateCount);
+            // SEO counters
             const mt = document.getElementById('meta_title'), mtc = document.getElementById('meta-title-count');
             const md = document.getElementById('meta_description'), mdc = document.getElementById('meta-desc-count');
-            function updMt(){ if(mt&&mtc) mtc.textContent = mt.value.length; }
-            function updMd(){ if(md&&mdc) mdc.textContent = md.value.length; }
+            function setCounterFeedback(el, countEl, min, max) {
+                if (!el || !countEl) return;
+                const n = el.value.length;
+                countEl.textContent = `${n}/${max} ideal`;
+                if (n === 0) {
+                    countEl.style.color = '';
+                } else if (n < min || n > max) {
+                    countEl.style.color = '#d97706';
+                } else {
+                    countEl.style.color = '#16a34a';
+                }
+            }
+            function updMt(){ setCounterFeedback(mt, mtc, 30, 60); }
+            function updMd(){ setCounterFeedback(md, mdc, 120, 160); }
             mt?.addEventListener('input', updMt); md?.addEventListener('input', updMd); updMt(); updMd();
 
             // Slug helper

@@ -6,11 +6,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="google-adsense-account" content="ca-pub-9007848909516103">
 
-        <title>{{ \App\Support\Seo::title($era->nama) }}</title>
+        @php
+            $eraTitle = $era->nama . ' (' . $era->periode . ')';
+            $eraDesc = $era->deskripsi
+                ? \Illuminate\Support\Str::limit(strip_tags($era->deskripsi), 145)
+                : "Jelajahi artikel sejarah era {$era->nama} ({$era->periode}): peristiwa, peradaban, tokoh, dan fakta penting yang membentuk dunia dari masa ini.";
+        @endphp
+        <title>{{ \App\Support\Seo::title($eraTitle) }}</title>
 
         @include('partials.seo', [
-            'title' => $era->nama,
-            'description' => "Artikel sejarah era {$era->nama} ({$era->periode}). Jelajahi peristiwa dan peradaban penting dari masa ini.",
+            'title' => $eraTitle,
+            'description' => $eraDesc,
             'image' => $era->gambar ? asset('storage/' . $era->gambar) : asset('logo_LAH.jpg'),
             'url' => route('era.show', $era),
             'noindex' => $artikels->isEmpty(),
@@ -66,6 +72,9 @@
                 <h1 class="mt-3 font-serif text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">{{ $era->nama }}</h1>
                 @if ($era->periode)
                     <p class="mt-4 max-w-xl text-base leading-relaxed text-stone-500 dark:text-stone-400">{{ $era->periode }}</p>
+                @endif
+                @if ($era->deskripsi)
+                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ Str::limit(strip_tags($era->deskripsi), 200) }}</p>
                 @endif
             </section>
 

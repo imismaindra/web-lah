@@ -7,10 +7,10 @@
         <meta name="google-adsense-account" content="ca-pub-9007848909516103">
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
 
-        <title>Look at History | Belajar Sejarah Dunia</title>
+        <title>Look at History — Belajar Sejarah Dunia, Peradaban & Tokoh</title>
 
         @include('partials.seo', [
-            'title' => 'Look at History | Belajar Sejarah Dunia',
+            'title' => 'Look at History — Belajar Sejarah Dunia, Peradaban & Tokoh',
             'description' => 'Blog sejarah dunia ringkas & terpercaya. Temukan artikel peradaban kuno, perang dunia, tokoh sejarah, dan peristiwa penting masa lalu.',
             'url' => url('/'),
             'keywords' => 'sejarah dunia, artikel sejarah, peradaban kuno, perang dunia, tokoh sejarah, sejarah indonesia, belajar sejarah',
@@ -38,6 +38,7 @@
         @include('partials.site-header', ['active' => 'beranda'])
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
+            <h1 class="sr-only">Look at History — Belajar Sejarah Dunia</h1>
             <section class="pt-10 pb-2 sm:pt-14">
                 @php
                     $spotlight = $featuredArtikel ?? $latestArtikels->first();
@@ -63,7 +64,7 @@
                                         <span class="rounded-full bg-[#1e3a5f] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white dark:bg-white/20 dark:text-white dark:backdrop-blur-sm">{{ $spotlight->kategori->nama ?? 'Umum' }}</span>
                                         <span class="text-[11px] font-semibold text-white/70">{{ ($spotlight->published_at ?? $spotlight->created_at)->format('d M Y') }}</span>
                                     </div>
-                                    <h1 class="mt-3 sm:mt-4 line-clamp-2 font-serif text-xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-tight text-white">{{ $spotlight->judul }}</h1>
+                                    <h2 class="mt-3 sm:mt-4 line-clamp-2 font-serif text-xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-tight text-white">{{ $spotlight->judul }}</h2>
                                     <p class="mt-2 sm:mt-3 line-clamp-2 max-w-xl text-xs sm:text-sm leading-relaxed text-white/70">{{ $spotlight->ringkasan ?? Str::limit(strip_tags($spotlight->konten), 140) }}</p>
                                     <p class="mt-4 sm:mt-5 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
                                         Baca selengkapnya

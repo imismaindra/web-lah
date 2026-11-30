@@ -12,7 +12,7 @@ class Era extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nama', 'slug', 'periode', 'gambar', 'urutan'];
+    protected $fillable = ['nama', 'slug', 'periode', 'deskripsi', 'gambar', 'urutan'];
 
     protected static function booted(): void
     {

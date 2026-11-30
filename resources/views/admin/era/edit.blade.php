@@ -75,6 +75,23 @@
                     </div>
                 </div>
 
+                {{-- Deskripsi --}}
+                <div>
+                    <label for="deskripsi" class="mb-1.5 block text-sm font-semibold text-stone-700 dark:text-stone-300">Deskripsi <span class="font-normal text-stone-400 dark:text-stone-500">(opsional)</span></label>
+                    <textarea
+                        id="deskripsi"
+                        name="deskripsi"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Penjelasan singkat era ini untuk SEO dan intro halaman..."
+                        class="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20"
+                    >{{ old('deskripsi', $era->deskripsi) }}</textarea>
+                    <p class="mt-1 text-xs text-stone-400 dark:text-stone-500">Digunakan sebagai meta description dan intro halaman era. Maks. 1000 karakter.</p>
+                    @error('deskripsi')
+                        <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 {{-- Gambar --}}
                 <div>
                     <label for="gambar" class="mb-1.5 block text-sm font-semibold text-stone-700 dark:text-stone-300">Gambar <span class="font-normal text-stone-400 dark:text-stone-500">(opsional)</span></label>

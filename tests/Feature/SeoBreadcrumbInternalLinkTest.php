@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Artikel;
 use App\Models\Era;
 use App\Models\Kategori;
+use App\Models\Penulis;
 use App\Models\Topik;
 use App\Models\User;
 use App\Services\InternalLinker;
@@ -42,10 +43,10 @@ class SeoBreadcrumbInternalLinkTest extends TestCase
         $response = $this->get(route('artikel.show', $artikel));
 
         $response->assertOk()
-            ->assertSee('<span itemprop="name">Beranda</span>', false)
-            ->assertSee('<span itemprop="name">Artikel</span>', false)
-            ->assertSee('<span itemprop="name">SEO Regression Test</span>', false)
-            ->assertSee('<span itemprop="name">Judul Pengujian Breadcrumb</span>', false)
+            ->assertSee('Beranda')
+            ->assertSee('SEO Regression Test')
+            ->assertSee('Judul Pengujian Breadcrumb')
+            ->assertDontSee('itemtype="https://schema.org/BreadcrumbList"', false)
             ->assertSee('"name":"Artikel"', false)
             ->assertSee('"name":"SEO Regression Test"', false)
             ->assertSee('"name":"Judul Pengujian Breadcrumb"', false);
@@ -220,5 +221,73 @@ class SeoBreadcrumbInternalLinkTest extends TestCase
 
         $content = $response->getContent();
         $this->assertStringContainsString($artikel->content_updated_at->toAtomString(), $content);
+    }
+
+    public function test_jsonld_organization_and_website_have_valid_context_without_blade_leak(): void
+    {
+        $response = $this->get('/');
+        $response->assertOk();
+
+        $html = $response->getContent();
+        $this->assertStringNotContainsString('$__contextArgs', $html);
+        $this->assertStringContainsString('"@context":"https://schema.org"', $html);
+        $this->assertStringNotContainsString('property="article:author"', $html);
+
+        preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $matches);
+        $this->assertGreaterThanOrEqual(2, count($matches[1]));
+
+        foreach ($matches[1] as $json) {
+            $decoded = json_decode($json, true);
+            $this->assertIsArray($decoded, 'Invalid JSON-LD block found: '.$json);
+            $this->assertSame('https://schema.org', $decoded['@context'] ?? null);
+        }
+    }
+
+    public function test_article_uses_cover_alt_and_links_author_profile(): void
+    {
+        $artikel = $this->createArtikel([
+            'judul' => 'Artikel Dengan Cover Alt Khusus',
+            'gambar' => 'artikel/contoh.webp',
+            'cover_alt' => 'Deskripsi alt khusus sampul artikel',
+        ]);
+
+        Penulis::create([
+            'user_id' => $artikel->user_id,
+            'nama' => 'Penulis Uji',
+            'slug' => 'penulis-uji',
+            'bio' => 'Bio penulis uji.',
+        ]);
+
+        $response = $this->get(route('artikel.show', $artikel));
+
+        $response->assertOk()
+            ->assertSee('alt="Deskripsi alt khusus sampul artikel"', false)
+            ->assertSee('property="article:author"', false)
+            ->assertSee(route('penulis.show', 'penulis-uji'), false);
+    }
+
+    public function test_topik_uses_custom_deskripsi_in_meta_description_and_homepage_hides_empty_eras(): void
+    {
+        $topik = Topik::create([
+            'nama' => 'Kesultanan Utsmaniyah',
+            'slug' => 'kesultanan-utsmaniyah',
+            'deskripsi' => 'Kekaisaran yang menghubungkan Timur dan Barat selama berabad-abad.',
+            'urutan' => 1,
+        ]);
+
+        $this->get(route('topik.show', $topik))
+            ->assertOk()
+            ->assertSee('Kekaisaran yang menghubungkan Timur dan Barat selama berabad-abad.', false);
+
+        Era::create([
+            'nama' => 'Era Kosong Uji',
+            'slug' => 'era-kosong-uji',
+            'periode' => 'Sebelum 3500 SM',
+            'urutan' => 1,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Era Kosong Uji');
     }
 }

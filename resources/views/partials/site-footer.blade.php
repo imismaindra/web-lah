@@ -37,7 +37,7 @@
                         <a href="{{ route('tentang') }}" class="text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">Tentang Redaksi</a>
                     </li>
                     <li>
-                        <a href="{{ route('search') }}" class="text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">Pencarian Artikel</a>
+                        <a href="{{ route('search') }}" rel="nofollow" class="text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">Pencarian Artikel</a>
                     </li>
                 </ul>
             </div>

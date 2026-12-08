@@ -70,11 +70,8 @@
                 </nav>
                 <p class="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">Era &middot; {{ $era->periode }}</p>
                 <h1 class="mt-3 font-serif text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">{{ $era->nama }}</h1>
-                @if ($era->periode)
-                    <p class="mt-4 max-w-xl text-base leading-relaxed text-stone-500 dark:text-stone-400">{{ $era->periode }}</p>
-                @endif
                 @if ($era->deskripsi)
-                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ Str::limit(strip_tags($era->deskripsi), 200) }}</p>
+                    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ Str::limit(strip_tags($era->deskripsi), 200) }}</p>
                 @endif
             </section>
 

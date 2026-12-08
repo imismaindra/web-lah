@@ -12,7 +12,9 @@
 
         @php
             $articleDescription = $artikel->meta_description ?: ($artikel->ringkasan ?? Str::limit(strip_tags($artikel->konten), 160));
-            $articleImage = $artikel->gambar ? asset('storage/' . $artikel->gambar) : asset('logo_LAH.jpg');
+            $articleImage = $artikel->og_image
+                ? asset('storage/' . $artikel->og_image)
+                : ($artikel->gambar ? asset('storage/' . $artikel->gambar) : asset('logo_LAH.jpg'));
             $articleUrl = route('artikel.show', $artikel);
             $articleAuthor = $artikel->author->penulis->nama ?? $artikel->author->name ?? 'Look at History';
 
@@ -500,7 +502,7 @@
             <section class="relative overflow-hidden">
                 <div class="absolute inset-0">
                     @if ($artikel->gambar)
-                        <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="100vw" @endif alt="{{ $artikel->judul }}" width="1600" height="900" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async">
+                        <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="100vw" @endif alt="{{ $artikel->cover_alt ?: $artikel->judul }}" width="1600" height="900" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async">
                     @else
                         <img src="{{ asset('placeholder.svg') }}" alt="{{ $artikel->judul }}" width="1600" height="900" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async">
                     @endif
@@ -511,41 +513,29 @@
                 <div class="relative mx-auto max-w-[1400px] px-5 pt-6 pb-16 sm:px-8 sm:pt-8 sm:pb-24">
                     {{-- Breadcrumb: menyatu dengan hero overlay, bukan strip terpisah --}}
                     <nav aria-label="Breadcrumb">
-                        <ol class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium tracking-wide text-white/60" itemscope itemtype="https://schema.org/BreadcrumbList">
-                            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                                <a href="/" itemprop="item" class="transition hover:text-white">
-                                    <span itemprop="name">Beranda</span>
-                                </a>
-                                <meta itemprop="position" content="1">
+                        <ol class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium tracking-wide text-white/60">
+                            <li>
+                                <a href="/" class="transition hover:text-white">Beranda</a>
                             </li>
                             <li aria-hidden="true" class="flex items-center text-white/25">
                                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                             </li>
-                            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                                <a href="{{ route('artikel.index') }}" itemprop="item" class="transition hover:text-white">
-                                    <span itemprop="name">Artikel</span>
-                                </a>
-                                <meta itemprop="position" content="2">
+                            <li>
+                                <a href="{{ route('artikel.index') }}" class="transition hover:text-white">Artikel</a>
                             </li>
                             @if ($artikel->kategori)
                                 <li aria-hidden="true" class="flex items-center text-white/25">
                                     <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                                 </li>
-                                <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                                    <a href="{{ route('kategori.show', $artikel->kategori) }}" itemprop="item" class="transition hover:text-white">
-                                        <span itemprop="name">{{ $artikel->kategori->nama }}</span>
-                                    </a>
-                                    <meta itemprop="position" content="3">
+                                <li>
+                                    <a href="{{ route('kategori.show', $artikel->kategori) }}" class="transition hover:text-white">{{ $artikel->kategori->nama }}</a>
                                 </li>
                             @endif
                             <li aria-hidden="true" class="flex items-center text-white/25">
                                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                             </li>
-                            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                                <a href="{{ $articleUrl }}" itemprop="item" class="text-white/90" aria-current="page">
-                                    <span itemprop="name">{{ $artikel->judul }}</span>
-                                </a>
-                                <meta itemprop="position" content="{{ $artikel->kategori ? 4 : 3 }}">
+                            <li>
+                                <a href="{{ $articleUrl }}" class="text-white/90" aria-current="page">{{ $artikel->judul }}</a>
                             </li>
                         </ol>
                     </nav>
@@ -716,7 +706,7 @@
                                     <p class="font-semibold">{{ $artikel->author->penulis?->nama ?? $artikel->author->name ?? 'Redaksi' }}</p>
                                     <p class="mt-1 text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ $artikel->author->penulis?->bio ?? 'Menulis tentang sejarah dunia untuk pembaca yang ingin memahami masa lalu.' }}</p>
                                     @if ($artikel->author->penulis)
-                                        <a href="{{ route('artikel.index') }}" class="mt-3 inline-block text-sm font-semibold text-[#1e3a5f] transition hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">Lihat semua artikel &rarr;</a>
+                                        <a href="{{ route('penulis.show', $artikel->author->penulis) }}" class="mt-3 inline-block text-sm font-semibold text-[#1e3a5f] transition hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">Lihat semua artikel &rarr;</a>
                                     @endif
                                 </div>
                             </div>

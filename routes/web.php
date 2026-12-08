@@ -60,7 +60,7 @@ Route::get('/', function () {
 
     $eras = Era::withCount(['artikel' => function ($q) {
         $q->published();
-    }])->orderBy('urutan')->get();
+    }])->whereHas('artikel', fn ($q) => $q->published())->orderBy('urutan')->get();
 
     $topiks = Topik::query()
         ->whereHas('artikel', fn ($q) => $q->published())
@@ -351,7 +351,10 @@ Route::get('/artikel', function (Request $request) {
         ->withQueryString();
 
     $kategoris = Kategori::orderBy('nama')->get();
-    $eras = Era::orderBy('urutan')->get();
+    $eras = Era::query()
+        ->whereHas('artikel', fn ($q) => $q->published())
+        ->orderBy('urutan')
+        ->get();
     $topiks = Topik::query()
         ->whereHas('artikel', fn ($q) => $q->published())
         ->orderBy('urutan')

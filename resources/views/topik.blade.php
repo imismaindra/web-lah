@@ -8,9 +8,20 @@
 
         <title>{{ \App\Support\Seo::title($topik->nama) }}</title>
 
+        @php
+            $topikDescRaw = trim(strip_tags((string) ($topik->deskripsi ?? '')));
+            if ($topikDescRaw !== '' && $topikDescRaw !== '-') {
+                $topikDescription = mb_strlen($topikDescRaw) < 60
+                    ? \Illuminate\Support\Str::limit("{$topikDescRaw} Jelajahi kumpulan artikel sejarah seputar {$topik->nama} di Look at History.", 157)
+                    : \Illuminate\Support\Str::limit($topikDescRaw, 157);
+            } else {
+                $topikDescription = "Artikel sejarah tentang {$topik->nama}. Temukan peristiwa, tokoh, dan fakta menarik seputar topik ini.";
+            }
+        @endphp
+
         @include('partials.seo', [
             'title' => $topik->nama,
-            'description' => "Artikel sejarah tentang {$topik->nama}. Temukan peristiwa, tokoh, dan fakta menarik seputar topik ini.",
+            'description' => $topikDescription,
             'image' => $topik->gambar ? asset('storage/' . $topik->gambar) : asset('logo_LAH.jpg'),
             'url' => route('topik.show', $topik),
             'noindex' => $artikels->isEmpty(),

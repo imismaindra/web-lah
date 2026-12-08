@@ -53,8 +53,12 @@
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:image" content="{{ $image }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+@if (!empty($imageWidth))
+<meta property="og:image:width" content="{{ $imageWidth }}">
+@endif
+@if (!empty($imageHeight))
+<meta property="og:image:height" content="{{ $imageHeight }}">
+@endif
 <meta property="og:url" content="{{ $url }}">
 <meta property="og:type" content="{{ $type }}">
 <meta property="og:site_name" content="{{ config('app.name', 'Look at History') }}">
@@ -68,7 +72,9 @@
 <meta property="article:modified_time" content="{{ $modifiedTime }}">
 @endif
 
+@if ($type === 'article')
 <meta property="article:author" content="{{ $author }}">
+@endif
 
 @if ($section)
 <meta property="article:section" content="{{ $section }}">
@@ -159,40 +165,47 @@
 @endif
 @endforeach
 
-<script type="application/ld+json">{!! json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'Organization',
-    '@id' => rtrim(config('app.url'), '/') . '#organization',
-    'name' => config('app.name', 'Look at History'),
-    'url' => rtrim(config('app.url'), '/'),
-    'description' => 'Media sejarah yang menjelaskan mengapa peristiwa masa lalu masih relevan dengan dunia sekarang.',
-    'logo' => [
-        '@type' => 'ImageObject',
-        'url' => asset('logo_LAH.jpg'),
-    ],
-    'sameAs' => [
-        'https://www.instagram.com/lookathistory/',
-    ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-
-@if ($isHomepage)
-<script type="application/ld+json">{!! json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'WebSite',
-    'name' => config('app.name', 'Look at History'),
-    'url' => rtrim(config('app.url'), '/'),
-    'description' => $description,
-    'inLanguage' => 'id',
-    'potentialAction' => [
-        '@type' => 'SearchAction',
-        'target' => [
-            '@type' => 'EntryPoint',
-            'urlTemplate' => rtrim(config('app.url'), '/') . '/cari?q={search_term_string}',
+@php
+    $appBaseUrl = rtrim(config('app.url'), '/');
+    $organizationSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        '@id' => $appBaseUrl . '#organization',
+        'name' => config('app.name', 'Look at History'),
+        'url' => $appBaseUrl,
+        'description' => 'Media sejarah yang menjelaskan mengapa peristiwa masa lalu masih relevan dengan dunia sekarang.',
+        'logo' => [
+            '@type' => 'ImageObject',
+            'url' => asset('logo_LAH.jpg'),
         ],
-        'query-input' => 'required name=search_term_string',
-    ],
-    'publisher' => [
-        '@id' => rtrim(config('app.url'), '/') . '#organization',
-    ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+        'sameAs' => [
+            'https://www.instagram.com/lookathistory/',
+        ],
+    ];
+
+    $websiteSchema = $isHomepage ? [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => config('app.name', 'Look at History'),
+        'url' => $appBaseUrl,
+        'description' => $description,
+        'inLanguage' => 'id',
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => [
+                '@type' => 'EntryPoint',
+                'urlTemplate' => $appBaseUrl . '/cari?q={search_term_string}',
+            ],
+            'query-input' => 'required name=search_term_string',
+        ],
+        'publisher' => [
+            '@id' => $appBaseUrl . '#organization',
+        ],
+    ] : null;
+@endphp
+
+<script type="application/ld+json">{!! json_encode($organizationSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+
+@if ($websiteSchema)
+<script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endif

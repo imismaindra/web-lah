@@ -262,7 +262,8 @@ class ArtikelController extends Controller
             if ($artikel->gambar) {
                 $this->imageOptimizer->delete($artikel->gambar);
             }
-            $validated['gambar'] = $this->imageOptimizer->optimizeAndStore($request->file('gambar'), 'artikel');
+            $variants = $this->imageOptimizer->optimizeResponsive($request->file('gambar'), 'artikel');
+            $validated['gambar'] = $variants['large'] ?? $variants['original'];
         }
 
         $topikIds = $request->input('topik_ids', []);

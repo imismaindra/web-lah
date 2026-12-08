@@ -87,9 +87,9 @@
                         <a href="{{ route('artikel.show', $artikel) }}" class="group overflow-hidden rounded-2xl border border-stone-200/60 bg-white dark:border-white/[0.06] dark:bg-[#171716]">
                             <div class="relative overflow-hidden bg-stone-100 dark:bg-stone-800/50">
                                 @if ($artikel->gambar)
-                                    <img src="{{ asset('storage/' . $artikel->gambar) }}" alt="{{ $artikel->judul }}" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy">
+                                    <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="(max-width: 768px) 100vw, 33vw" @endif alt="{{ $artikel->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
                                 @else
-                                    <img src="{{ asset('placeholder.svg') }}" alt="{{ $artikel->judul }}" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy">
+                                    <img src="{{ asset('placeholder.svg') }}" alt="{{ $artikel->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
                                 @endif
                             </div>
                             <div class="p-5">

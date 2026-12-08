@@ -130,7 +130,7 @@
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 
         @if ($artikel->gambar)
-            <link rel="preload" as="image" href="{{ asset('storage/' . $artikel->gambar) }}" fetchpriority="high">
+            <link rel="preload" as="image" href="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) imagesrcset="{{ $artikel->srcset }}" imagesizes="100vw" @endif fetchpriority="high">
         @endif
 
         @fonts
@@ -158,9 +158,12 @@
                 position: fixed;
                 top: 0;
                 left: 0;
+                width: 100%;
                 height: 3px;
                 background: #1e3a5f;
                 z-index: 50;
+                transform-origin: left;
+                transform: scaleX(0);
                 animation: progress-fill linear;
                 animation-timeline: scroll(root);
             }
@@ -170,8 +173,8 @@
             }
 
             @keyframes progress-fill {
-                from { width: 0%; }
-                to { width: 100%; }
+                from { transform: scaleX(0); }
+                to { transform: scaleX(1); }
             }
 
             @supports not (animation-timeline: scroll()) {
@@ -563,7 +566,7 @@
                             @if ($artikel->author->penulis)
                                 <a href="{{ route('penulis.show', $artikel->author->penulis) }}" class="flex items-center gap-3.5 group">
                                     @if ($artikel->author->penulis->avatar)
-                                        <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->penulis->nama }}" class="h-11 w-11 rounded-full object-cover ring-1 ring-white/10">
+                                        <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->penulis->nama }}" width="44" height="44" decoding="async" class="h-11 w-11 rounded-full object-cover ring-1 ring-white/10">
                                     @else
                                         <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-serif text-sm font-bold text-white ring-1 ring-white/10">
                                             {{ substr($artikel->author->name ?? 'A', 0, 1) }}
@@ -576,7 +579,7 @@
                                 </a>
                             @else
                                 @if ($artikel->author->penulis?->avatar)
-                                    <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->name ?? 'Penulis' }}" class="h-11 w-11 rounded-full object-cover ring-1 ring-white/10">
+                                    <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->name ?? 'Penulis' }}" width="44" height="44" decoding="async" class="h-11 w-11 rounded-full object-cover ring-1 ring-white/10">
                                 @else
                                     <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-serif text-sm font-bold text-white ring-1 ring-white/10">
                                         {{ substr($artikel->author->name ?? 'A', 0, 1) }}
@@ -620,6 +623,41 @@
                             }, $artikel->konten);
 
                             $articleContent = \App\Services\InternalLinker::link($articleContent, $artikel);
+
+                            $articleContent = preg_replace_callback('/<img\b([^>]*)>/i', function ($match) {
+                                $attrs = $match[1];
+                                $isSelfClosing = str_ends_with(rtrim($attrs), '/');
+                                if ($isSelfClosing) {
+                                    $attrs = rtrim(substr(rtrim($attrs), 0, -1));
+                                }
+
+                                if (! preg_match('/\bloading\s*=/i', $attrs)) {
+                                    $attrs .= ' loading="lazy"';
+                                }
+                                if (! preg_match('/\bdecoding\s*=/i', $attrs)) {
+                                    $attrs .= ' decoding="async"';
+                                }
+
+                                if (! preg_match('/\bwidth\s*=/i', $attrs) && ! preg_match('/\bheight\s*=/i', $attrs)
+                                    && preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $attrs, $srcMatch)) {
+                                    $srcPath = parse_url($srcMatch[1], PHP_URL_PATH);
+                                    if (is_string($srcPath) && str_starts_with($srcPath, '/storage/')) {
+                                        $relativeStoragePath = substr($srcPath, strlen('/storage/'));
+                                        $fullPath = storage_path('app/public/' . $relativeStoragePath);
+                                        if (! is_file($fullPath)) {
+                                            $fullPath = public_path(ltrim($srcPath, '/'));
+                                        }
+                                        if (is_file($fullPath)) {
+                                            $dimensions = @getimagesize($fullPath);
+                                            if (is_array($dimensions) && ! empty($dimensions[0]) && ! empty($dimensions[1])) {
+                                                $attrs .= ' width="' . (int) $dimensions[0] . '" height="' . (int) $dimensions[1] . '"';
+                                            }
+                                        }
+                                    }
+                                }
+
+                                return '<img' . $attrs . ($isSelfClosing ? ' />' : '>');
+                            }, $articleContent);
                         @endphp
                         <div class="article-body text-[17px] leading-[1.8] text-stone-600 dark:text-stone-300">
                             {!! $articleContent !!}
@@ -686,7 +724,7 @@
                                 @if ($artikel->author->penulis)
                                     <a href="{{ route('penulis.show', $artikel->author->penulis) }}">
                                         @if ($artikel->author->penulis->avatar)
-                                            <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->penulis->nama }}" class="h-14 w-14 flex-shrink-0 rounded-full object-cover">
+                                            <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->penulis->nama }}" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 flex-shrink-0 rounded-full object-cover">
                                         @else
                                             <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-stone-100 font-serif text-lg font-bold text-stone-500 dark:bg-white/[0.05] dark:text-stone-400">
                                                 {{ substr($artikel->author->name ?? 'A', 0, 1) }}
@@ -695,7 +733,7 @@
                                     </a>
                                 @else
                                     @if ($artikel->author->penulis?->avatar)
-                                        <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->name ?? 'Penulis' }}" class="h-14 w-14 flex-shrink-0 rounded-full object-cover">
+                                        <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->name ?? 'Penulis' }}" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 flex-shrink-0 rounded-full object-cover">
                                     @else
                                         <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-stone-100 font-serif text-lg font-bold text-stone-500 dark:bg-white/[0.05] dark:text-stone-400">
                                             {{ substr($artikel->author->name ?? 'A', 0, 1) }}
@@ -926,9 +964,9 @@
                                 <a href="{{ route('artikel.show', $related) }}" class="group overflow-hidden rounded-2xl border border-stone-200/60 bg-white dark:border-white/[0.06] dark:bg-[#171716]">
                                     <div class="relative overflow-hidden bg-stone-100 dark:bg-stone-800/50">
                                         @if ($related->gambar)
-                                            <img src="{{ asset('storage/' . $related->gambar) }}" @if ($related->srcset) srcset="{{ $related->srcset }}" sizes="(max-width: 768px) 100vw, 33vw" @endif alt="{{ $related->judul }}" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy">
+                                            <img src="{{ asset('storage/' . $related->gambar) }}" @if ($related->srcset) srcset="{{ $related->srcset }}" sizes="(max-width: 768px) 100vw, 33vw" @endif alt="{{ $related->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
                                         @else
-                                            <img src="{{ asset('placeholder.svg') }}" alt="{{ $related->judul }}" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy">
+                                            <img src="{{ asset('placeholder.svg') }}" alt="{{ $related->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
                                         @endif
                                     </div>
                                     <div class="p-5">
@@ -957,7 +995,7 @@
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
                 <div class="relative flex max-h-[88vh] max-w-[92vw] flex-col items-center justify-center">
-                    <img id="lightbox-img" src="" alt="" class="max-h-[82vh] max-w-full rounded-lg object-contain shadow-2xl cursor-zoom-out">
+                    <img id="lightbox-img" alt="" class="max-h-[82vh] max-w-full rounded-lg object-contain shadow-2xl cursor-zoom-out">
                     <p id="lightbox-caption" class="mt-3 text-center text-xs font-medium text-white/80 max-w-2xl"></p>
                 </div>
             </div>
@@ -1192,7 +1230,7 @@
                 function closeLightbox() {
                     lightbox.classList.add('hidden');
                     lightbox.classList.remove('flex');
-                    lightboxImg.src = '';
+                    lightboxImg.removeAttribute('src');
                     document.body.style.overflow = '';
                 }
 
@@ -1262,11 +1300,13 @@
                 events.forEach(function (e) {
                     window.addEventListener(e, onUserEvent, { passive: true, once: true });
                 });
-                if ('requestIdleCallback' in window) {
-                    requestIdleCallback(function () { setTimeout(loadAds, 3500); });
-                } else {
-                    setTimeout(loadAds, 3500);
-                }
+                window.addEventListener('load', function () {
+                    if ('requestIdleCallback' in window) {
+                        requestIdleCallback(function () { setTimeout(loadAds, 8000); });
+                    } else {
+                        setTimeout(loadAds, 8000);
+                    }
+                }, { once: true });
             })();
         </script>
     </body>

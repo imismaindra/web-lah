@@ -290,4 +290,22 @@ class SeoBreadcrumbInternalLinkTest extends TestCase
             ->assertOk()
             ->assertDontSee('Era Kosong Uji');
     }
+
+    public function test_article_renders_performance_optimizations_for_images_preload_and_progress_bar(): void
+    {
+        $artikel = $this->createArtikel([
+            'judul' => 'Artikel Optimasi Performa Mobile',
+            'gambar' => 'artikel/sampul-large.webp',
+            'konten' => '<p>Pembuka.</p><img src="/storage/artikel/konten/foto.webp" alt="Ilustrasi Sejarah"><p>Penutup.</p>',
+        ]);
+
+        $response = $this->get(route('artikel.show', $artikel));
+
+        $response->assertOk()
+            ->assertSee('imagesrcset="', false)
+            ->assertSee('transform: scaleX(1)', false)
+            ->assertSee('loading="lazy"', false)
+            ->assertSee('decoding="async"', false)
+            ->assertDontSee('id="lightbox-img" src=""', false);
+    }
 }

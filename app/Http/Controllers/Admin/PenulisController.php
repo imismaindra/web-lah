@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Penulis;
 use App\Models\User;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -69,7 +70,7 @@ class PenulisController extends Controller
         ];
 
         if ($request->hasFile('avatar')) {
-            $penulisData['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $penulisData['avatar'] = app(ImageOptimizer::class)->optimizeAvatar($request->file('avatar'));
         }
 
         $user->penulis()->create($penulisData);
@@ -109,7 +110,7 @@ class PenulisController extends Controller
             if ($penulis->avatar) {
                 Storage::disk('public')->delete($penulis->avatar);
             }
-            $penulisData['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $penulisData['avatar'] = app(ImageOptimizer::class)->optimizeAvatar($request->file('avatar'));
         }
 
         if ($validated['user_id'] !== $penulis->user_id) {

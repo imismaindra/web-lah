@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\ContentClusterService;
 use App\Services\ExtractBase64Images;
 use App\Services\ImageOptimizer;
+use App\Services\IndexNowService;
 use App\Services\SlugService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -137,6 +138,29 @@ class Artikel extends Model
         static::saved(function (Artikel $artikel) {
             if (Schema::hasTable('artikel_links')) {
                 app(ContentClusterService::class)->syncInternalLinks($artikel);
+            }
+
+            if (
+                $artikel->isPublished()
+                && ! $artikel->noindex
+                && ($artikel->wasRecentlyCreated || $artikel->wasChanged([
+                    'status',
+                    'published_at',
+                    'slug',
+                    'judul',
+                    'konten',
+                    'meta_title',
+                    'meta_description',
+                ]))
+            ) {
+                $indexNow = app(IndexNowService::class);
+                if ($indexNow->isEnabled()) {
+                    if (app()->runningInConsole()) {
+                        $indexNow->submitArtikel($artikel);
+                    } else {
+                        dispatch(fn () => app(IndexNowService::class)->submitArtikel($artikel))->afterResponse();
+                    }
+                }
             }
         });
     }

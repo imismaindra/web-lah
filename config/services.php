@@ -39,4 +39,10 @@ return [
         'measurement_id' => env('GA4_MEASUREMENT_ID'),
     ],
 
+    'indexnow' => [
+        'key' => env('INDEXNOW_KEY', '474616b62a554fa98534b9245b348416'),
+        'endpoint' => env('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/IndexNow'),
+        'enabled' => env('INDEXNOW_ENABLED', env('APP_ENV') === 'production'),
+    ],
+
 ];

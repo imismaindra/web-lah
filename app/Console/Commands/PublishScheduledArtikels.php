@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Artikel;
+use App\Services\IndexNowService;
 use Illuminate\Console\Command;
 
 class PublishScheduledArtikels extends Command
@@ -11,14 +12,27 @@ class PublishScheduledArtikels extends Command
 
     protected $description = 'Publikasikan artikel yang sudah mencapai waktu jadwal tayang';
 
-    public function handle(): int
+    public function handle(IndexNowService $indexNow): int
     {
-        $count = Artikel::where('status', 'scheduled')
+        $dueArticles = Artikel::where('status', 'scheduled')
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
-            ->update(['status' => 'published']);
+            ->get();
 
-        if ($count > 0) {
+        if ($dueArticles->isNotEmpty()) {
+            $count = Artikel::whereIn('id', $dueArticles->pluck('id'))
+                ->update(['status' => 'published']);
+
+            if ($indexNow->isEnabled()) {
+                $urls = $dueArticles
+                    ->reject(fn (Artikel $artikel) => (bool) $artikel->noindex)
+                    ->map(fn (Artikel $artikel) => route('artikel.show', $artikel))
+                    ->push(url('/'))
+                    ->all();
+
+                $indexNow->submitUrls($urls);
+            }
+
             $this->info("Berhasil menerbitkan {$count} artikel terjadwal.");
         } else {
             $this->comment('Tidak ada artikel terjadwal yang perlu diterbitkan.');

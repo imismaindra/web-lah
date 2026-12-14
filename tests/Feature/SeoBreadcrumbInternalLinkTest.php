@@ -173,7 +173,8 @@ class SeoBreadcrumbInternalLinkTest extends TestCase
 
         $feedResponse = $this->get(route('feed'));
         $feedResponse->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml')
+            ->assertHeader('X-Robots-Tag', 'noindex, follow');
 
         $xml = simplexml_load_string($feedResponse->getContent());
         $this->assertNotFalse($xml, 'RSS feed is not valid XML.');

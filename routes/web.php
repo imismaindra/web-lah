@@ -278,7 +278,9 @@ Route::get('/sitemap.xml', function () {
 Route::get('/feed', function () {
     $artikels = Artikel::published()->latest('published_at')->take(20)->get();
 
-    return response()->view('rss', compact('artikels'))->header('Content-Type', 'application/xml');
+    return response()->view('rss', compact('artikels'))
+        ->header('Content-Type', 'application/xml')
+        ->header('X-Robots-Tag', 'noindex, follow');
 })->name('feed');
 
 Route::get('/kategori', function () {

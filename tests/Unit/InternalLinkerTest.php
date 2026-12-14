@@ -52,4 +52,29 @@ class InternalLinkerTest extends TestCase
 
         $this->assertSame($html, $result);
     }
+
+    public function test_autolinker_inserts_links_for_new_cluster_articles(): void
+    {
+        $html = '<p>Pemberontakan Madiun 1948, Krisis Abad Ketiga, pasukan Janissari, dan makam Tutankhamun dibahas di arsip ini.</p>';
+        $currentArticle = new Artikel(['slug' => 'artikel-lain']);
+
+        $result = InternalLinker::link($html, $currentArticle);
+
+        $this->assertStringContainsString('/artikel/babak-kelam-pemberontakan-madiun-1948-di-tengah-perang-kemerdekaan', $result);
+        $this->assertStringContainsString('/artikel/bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran', $result);
+        $this->assertStringContainsString('/artikel/ketika-pasukan-elit-janissari-berubah-menjadi-beban-kerajaan-utsmaniyah', $result);
+        $this->assertStringContainsString('/artikel/mengapa-hanya-makam-tutankhamun-yang-ditemukan-utuh-oleh-arkeolog', $result);
+    }
+
+    public function test_autolinker_does_not_nest_anchors_for_overlapping_keywords(): void
+    {
+        $html = '<p>Komplotan penjarah makam firaun menjadi bukti mengapa banyak makam firaun ditemukan kosong.</p>';
+        $currentArticle = new Artikel(['slug' => 'artikel-lain']);
+
+        $result = InternalLinker::link($html, $currentArticle);
+
+        $this->assertStringContainsString('/artikel/catatan-kuno-papirus-abbott-yang-mengungkap-komplotan-penjarah-makam-firaun', $result);
+        $this->assertStringContainsString('/artikel/mengapa-sebagian-besar-makam-firaun-mesir-kuno-ditemukan-kosong', $result);
+        $this->assertDoesNotMatchRegularExpression('/<a\b[^>]*>[^<]*<a\b/i', $result);
+    }
 }

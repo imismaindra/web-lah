@@ -45,6 +45,38 @@ class InternalLinker
         'pasukan Kubilai Khan' => 'mengapa-invasi-kekaisaran-mongol-gagal-di-jawa-siasat-raden-wijaya-melawan-pasukan-kubilai-khan',
         'Kubilai Khan' => 'mengapa-invasi-kekaisaran-mongol-gagal-di-jawa-siasat-raden-wijaya-melawan-pasukan-kubilai-khan',
         'Raden Wijaya' => 'mengapa-invasi-kekaisaran-mongol-gagal-di-jawa-siasat-raden-wijaya-melawan-pasukan-kubilai-khan',
+        'Perjanjian Sèvres' => 'perjanjian-sevres-pembagian-kekaisaran-ottoman',
+        'Perjanjian Sevres' => 'perjanjian-sevres-pembagian-kekaisaran-ottoman',
+        'pembagian Kekaisaran Ottoman' => 'perjanjian-sevres-pembagian-kekaisaran-ottoman',
+        'Kekaisaran Ottoman' => 'perjanjian-sevres-pembagian-kekaisaran-ottoman',
+        'Kesultanan Utsmaniyah' => 'perjanjian-sevres-pembagian-kekaisaran-ottoman',
+        'Pax Romana' => 'dua-abad-kedamaian-pax-romana-yang-mengubah-wajah-peradaban-kuno',
+        'Kaisar Augustus' => 'dua-abad-kedamaian-pax-romana-yang-mengubah-wajah-peradaban-kuno',
+        'makam firaun Mesir Kuno' => 'mengapa-sebagian-besar-makam-firaun-mesir-kuno-ditemukan-kosong',
+        'makam firaun' => 'mengapa-sebagian-besar-makam-firaun-mesir-kuno-ditemukan-kosong',
+        'Lembah Para Raja' => 'mengapa-sebagian-besar-makam-firaun-mesir-kuno-ditemukan-kosong',
+        'Pemberontakan Madiun 1948' => 'babak-kelam-pemberontakan-madiun-1948-di-tengah-perang-kemerdekaan',
+        'Pemberontakan Madiun' => 'babak-kelam-pemberontakan-madiun-1948-di-tengah-perang-kemerdekaan',
+        'Peristiwa Madiun 1948' => 'babak-kelam-pemberontakan-madiun-1948-di-tengah-perang-kemerdekaan',
+        'Peristiwa Madiun' => 'babak-kelam-pemberontakan-madiun-1948-di-tengah-perang-kemerdekaan',
+        'PKI Madiun' => 'babak-kelam-pemberontakan-madiun-1948-di-tengah-perang-kemerdekaan',
+        'Krisis Abad Ketiga' => 'bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran',
+        'Krisis Abad ke-3' => 'bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran',
+        'Kaisar Aurelianus' => 'bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran',
+        'Aurelianus' => 'bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran',
+        'Kaisar Diokletianus' => 'bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran',
+        'Diokletianus' => 'bagaimana-romawi-bertahan-dari-krisis-abad-ketiga-yang-membelah-kekaisaran',
+        'Papirus Abbott' => 'catatan-kuno-papirus-abbott-yang-mengungkap-komplotan-penjarah-makam-firaun',
+        'penjarah makam firaun' => 'catatan-kuno-papirus-abbott-yang-mengungkap-komplotan-penjarah-makam-firaun',
+        'penjarahan makam firaun' => 'catatan-kuno-papirus-abbott-yang-mengungkap-komplotan-penjarah-makam-firaun',
+        'pasukan elit Janissari' => 'ketika-pasukan-elit-janissari-berubah-menjadi-beban-kerajaan-utsmaniyah',
+        'pasukan Janissari' => 'ketika-pasukan-elit-janissari-berubah-menjadi-beban-kerajaan-utsmaniyah',
+        'Janissari' => 'ketika-pasukan-elit-janissari-berubah-menjadi-beban-kerajaan-utsmaniyah',
+        'Yenisari' => 'ketika-pasukan-elit-janissari-berubah-menjadi-beban-kerajaan-utsmaniyah',
+        'makam Tutankhamun' => 'mengapa-hanya-makam-tutankhamun-yang-ditemukan-utuh-oleh-arkeolog',
+        'Firaun Tutankhamun' => 'mengapa-hanya-makam-tutankhamun-yang-ditemukan-utuh-oleh-arkeolog',
+        'Tutankhamun' => 'mengapa-hanya-makam-tutankhamun-yang-ditemukan-utuh-oleh-arkeolog',
+        'Howard Carter' => 'mengapa-hanya-makam-tutankhamun-yang-ditemukan-utuh-oleh-arkeolog',
     ];
 
     public static function getKeywordMap(): array
@@ -167,12 +199,26 @@ class InternalLinker
                         $kw = preg_quote($candidate['keyword'], '/');
                         $pattern = '/(?<!\p{L})('.$kw.')(?!\p{L})/ui';
 
-                        if (preg_match($pattern, $part)) {
-                            $url = url('/artikel/'.$slug);
-                            $class = 'font-medium text-[#1e3a5f] underline decoration-[#1e3a5f]/40 underline-offset-4 transition hover:decoration-[#1e3a5f] dark:text-stone-200 dark:decoration-stone-400/40 dark:hover:text-white dark:hover:decoration-white';
-                            $replacement = '<a href="'.$url.'" class="'.$class.'">$1</a>';
+                        $subParts = preg_split('/(<a\b[^>]*>.*?<\/a>)/isu', $part, -1, PREG_SPLIT_DELIM_CAPTURE);
+                        if ($subParts === false) {
+                            continue;
+                        }
 
-                            $part = preg_replace($pattern, $replacement, $part, 1);
+                        $replaced = false;
+                        for ($j = 0; $j < count($subParts); $j += 2) {
+                            if (preg_match($pattern, $subParts[$j])) {
+                                $url = url('/artikel/'.$slug);
+                                $class = 'font-medium text-[#1e3a5f] underline decoration-[#1e3a5f]/40 underline-offset-4 transition hover:decoration-[#1e3a5f] dark:text-stone-200 dark:decoration-stone-400/40 dark:hover:text-white dark:hover:decoration-white';
+                                $replacement = '<a href="'.$url.'" class="'.$class.'">$1</a>';
+
+                                $subParts[$j] = preg_replace($pattern, $replacement, $subParts[$j], 1);
+                                $replaced = true;
+                                break;
+                            }
+                        }
+
+                        if ($replaced) {
+                            $part = implode('', $subParts);
                             $usedTargets[$slug] = true;
                             $addedCount++;
 

@@ -18,6 +18,7 @@ use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\KomentarController;
 use App\Http\Controllers\KontakController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReaksiController;
@@ -282,6 +283,8 @@ Route::get('/feed', function () {
         ->header('Content-Type', 'application/xml')
         ->header('X-Robots-Tag', 'noindex, follow');
 })->name('feed');
+
+Route::get('/llms.txt', LlmsTxtController::class)->name('llms');
 
 Route::get('/kategori', function () {
     $publishedArticles = fn ($query) => $query->published();

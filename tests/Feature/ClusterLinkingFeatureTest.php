@@ -293,4 +293,48 @@ class ClusterLinkingFeatureTest extends TestCase
         $this->assertFalse($article->isPillar());
         $this->assertNull($article->pillar_id);
     }
+
+    public function test_link_opportunities_matches_focus_keyword_title_prefix_diacritics_and_excludes_noindex(): void
+    {
+        $sevres = $this->createArticle([
+            'judul' => 'Perjanjian Sèvres 1920: Isi, Dampak & Alasan Dibatalkan',
+            'slug' => 'perjanjian-sevres-pembagian-kekaisaran-ottoman',
+            'is_pillar' => false,
+        ]);
+
+        $ottomanPillar = $this->createArticle([
+            'judul' => 'Runtuhnya Kesultanan Utsmaniyah di Awal Abad 20',
+            'slug' => 'runtuhnya-kesultanan-utsmaniyah',
+            'focus_keyword' => 'Kekaisaran Ottoman',
+            'is_pillar' => true,
+        ]);
+
+        $alreadyLinked = $this->createArticle([
+            'judul' => 'Perjanjian Lausanne 1923: Akhir Perang Kemerdekaan Turki',
+            'slug' => 'perjanjian-lausanne-1923',
+            'focus_keyword' => 'Perjanjian Lausanne',
+        ]);
+
+        $this->createArticle([
+            'judul' => 'Arsip Internal Perang Dunia I',
+            'slug' => 'arsip-internal-perang-dunia-i',
+            'focus_keyword' => 'Perang Dunia I',
+            'noindex' => true,
+        ]);
+
+        $content = '<p>Setelah Perang Dunia I berakhir, Kekaisaran Ottoman dipaksa menerima Perjanjian Sevres sebelum akhirnya digantikan oleh <a href="/artikel/'.$alreadyLinked->slug.'">Perjanjian Lausanne</a>.</p>';
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.artikel.link-opportunities'), [
+            'content' => $content,
+        ]);
+
+        $response->assertOk();
+        $suggestions = $response->json('suggestions');
+
+        $this->assertCount(2, $suggestions);
+        $this->assertSame($ottomanPillar->slug, $suggestions[0]['slug']);
+        $this->assertSame('Kekaisaran Ottoman', $suggestions[0]['keyword']);
+        $this->assertSame($sevres->slug, $suggestions[1]['slug']);
+        $this->assertSame('Perjanjian Sèvres', $suggestions[1]['keyword']);
+    }
 }

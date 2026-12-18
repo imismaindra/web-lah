@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Artikel;
+use Illuminate\Support\Str;
 
 class ContentClusterService
 {
@@ -193,18 +194,20 @@ class ContentClusterService
 
     public function findLinkOpportunities(string $content, ?int $currentArticleId = null): array
     {
-        $plainText = strip_tags($content);
-        if (trim($plainText) === '') {
+        $plainText = trim(html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($plainText === '') {
             return [];
         }
 
+        $normalizedText = $this->normalizeForMatching($plainText);
+
         $candidates = Artikel::published()
+            ->where('noindex', false)
             ->when($currentArticleId, fn ($q) => $q->where('id', '!=', $currentArticleId))
-            ->select(['id', 'judul', 'slug', 'is_pillar'])
-            ->limit(50)
+            ->select(['id', 'judul', 'slug', 'focus_keyword', 'is_pillar'])
             ->get();
 
-        $opportunities = [];
+        $matches = [];
         $existingLinkedIds = $this->extractTargetArticleIds($content, $currentArticleId);
         $linkedIdMap = array_fill_keys($existingLinkedIds, true);
 
@@ -213,21 +216,86 @@ class ContentClusterService
                 continue;
             }
 
-            if (mb_stripos($plainText, $cand->judul) !== false) {
-                $opportunities[] = [
+            $matched = $this->matchCandidateKeyword($normalizedText, $cand);
+            if ($matched === null) {
+                continue;
+            }
+
+            $matches[] = [
+                'priority' => $matched['priority'],
+                'keyword_len' => mb_strlen($matched['keyword']),
+                'data' => [
                     'id' => $cand->id,
                     'title' => $cand->judul,
                     'slug' => $cand->slug,
-                    'keyword' => $cand->judul,
+                    'keyword' => $matched['keyword'],
                     'is_pillar' => (bool) $cand->is_pillar,
                     'url' => route('artikel.show', $cand),
-                ];
-                if (count($opportunities) >= 8) {
-                    break;
+                ],
+            ];
+        }
+
+        usort($matches, static function (array $a, array $b): int {
+            return [$b['data']['is_pillar'], $b['priority'], $b['keyword_len']]
+                <=> [$a['data']['is_pillar'], $a['priority'], $a['keyword_len']];
+        });
+
+        return array_map(
+            static fn (array $item): array => $item['data'],
+            array_slice($matches, 0, 8)
+        );
+    }
+
+    private function normalizeForMatching(string $text): string
+    {
+        $ascii = Str::ascii($text);
+
+        return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($ascii)));
+    }
+
+    /**
+     * @return array{keyword: string, priority: int}|null
+     */
+    private function matchCandidateKeyword(string $normalizedText, Artikel $candidate): ?array
+    {
+        $phrases = [];
+
+        $judul = trim((string) $candidate->judul);
+        if ($judul !== '') {
+            $phrases[] = ['keyword' => $judul, 'priority' => 3];
+        }
+
+        $focusKeyword = trim((string) $candidate->focus_keyword);
+        if ($focusKeyword !== '' && mb_strlen($focusKeyword) >= 4) {
+            $phrases[] = ['keyword' => $focusKeyword, 'priority' => 2];
+        }
+
+        if ($judul !== '' && preg_match('/^(.+?)(?:\s*[:|\x{2013}\x{2014}]|\s+-\s+)/u', $judul, $headMatch)) {
+            $head = trim($headMatch[1]);
+            if (mb_strlen($head) >= 5) {
+                $phrases[] = ['keyword' => $head, 'priority' => 1];
+
+                $withoutYear = trim((string) preg_replace('/\s+\d{4}$/', '', $head));
+                if ($withoutYear !== $head && mb_strlen($withoutYear) >= 5 && str_contains($withoutYear, ' ')) {
+                    $phrases[] = ['keyword' => $withoutYear, 'priority' => 1];
                 }
             }
         }
 
-        return $opportunities;
+        $seen = [];
+        foreach ($phrases as $entry) {
+            $normalizedPhrase = $this->normalizeForMatching($entry['keyword']);
+            if ($normalizedPhrase === '' || isset($seen[$normalizedPhrase])) {
+                continue;
+            }
+            $seen[$normalizedPhrase] = true;
+
+            $pattern = '/(?<![\p{L}\p{N}])'.preg_quote($normalizedPhrase, '/').'(?![\p{L}\p{N}])/u';
+            if (preg_match($pattern, $normalizedText) === 1) {
+                return $entry;
+            }
+        }
+
+        return null;
     }
 }

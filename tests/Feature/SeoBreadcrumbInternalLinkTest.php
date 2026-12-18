@@ -224,6 +224,58 @@ class SeoBreadcrumbInternalLinkTest extends TestCase
         $this->assertStringContainsString($artikel->content_updated_at->toAtomString(), $content);
     }
 
+    public function test_sitemap_excludes_noindex_articles(): void
+    {
+        $indexable = $this->createArtikel([
+            'judul' => 'Artikel Terindeks Sitemap',
+            'slug' => 'artikel-terindeks-sitemap',
+            'noindex' => false,
+        ]);
+
+        $noindex = $this->createArtikel([
+            'judul' => 'Artikel Noindex Sitemap',
+            'slug' => 'artikel-noindex-sitemap',
+            'noindex' => true,
+        ]);
+
+        $response = $this->get(route('sitemap'));
+        $response->assertOk();
+
+        $content = $response->getContent();
+        $this->assertStringContainsString(route('artikel.show', $indexable), $content);
+        $this->assertStringNotContainsString(route('artikel.show', $noindex), $content);
+    }
+
+    public function test_updating_faq_or_references_refreshes_content_updated_at(): void
+    {
+        $artikel = $this->createArtikel([
+            'judul' => 'Artikel Uji Pembaruan FAQ dan Referensi',
+        ]);
+
+        $oldTimestamp = now()->subDays(5)->startOfSecond();
+        Artikel::whereKey($artikel->id)->update(['content_updated_at' => $oldTimestamp]);
+        $artikel->refresh();
+
+        $artikel->update([
+            'faq' => [
+                ['question' => 'Kapan Perjanjian Sevres ditandatangani?', 'answer' => '10 Agustus 1920.'],
+            ],
+        ]);
+        $artikel->refresh();
+        $this->assertTrue($artikel->content_updated_at->gt($oldTimestamp));
+
+        Artikel::whereKey($artikel->id)->update(['content_updated_at' => $oldTimestamp]);
+        $artikel->refresh();
+
+        $artikel->update([
+            'references' => [
+                ['title' => 'Encyclopaedia Britannica - Treaty of Sevres', 'url' => 'https://www.britannica.com/event/Treaty-of-Sevres'],
+            ],
+        ]);
+        $artikel->refresh();
+        $this->assertTrue($artikel->content_updated_at->gt($oldTimestamp));
+    }
+
     public function test_jsonld_organization_and_website_have_valid_context_without_blade_leak(): void
     {
         $response = $this->get('/');

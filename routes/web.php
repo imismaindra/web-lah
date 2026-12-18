@@ -154,7 +154,10 @@ Route::middleware('auth')->group(function () {
 Route::get('/sitemap.xml', function () {
     $publishedArticles = fn ($query) => $query->published();
 
-    $artikels = Artikel::published()->latest('published_at')->get();
+    $artikels = Artikel::published()
+        ->where('noindex', false)
+        ->latest('published_at')
+        ->get();
     $latestArticleUpdate = $artikels->max('updated_at');
 
     $kategoris = Kategori::query()

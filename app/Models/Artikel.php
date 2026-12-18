@@ -78,7 +78,7 @@ class Artikel extends Model
     protected static function booted(): void
     {
         static::saving(function (Artikel $artikel) {
-            if ($artikel->isDirty(['judul', 'konten', 'meta_title', 'meta_description', 'meta_keywords', 'ringkasan'])) {
+            if ($artikel->isDirty(['judul', 'konten', 'meta_title', 'meta_description', 'meta_keywords', 'ringkasan', 'faq', 'references'])) {
                 $artikel->content_updated_at = now();
             }
 
@@ -151,6 +151,8 @@ class Artikel extends Model
                     'konten',
                     'meta_title',
                     'meta_description',
+                    'faq',
+                    'references',
                 ]))
             ) {
                 $indexNow = app(IndexNowService::class);

@@ -1,12 +1,17 @@
 @php
     $active = $active ?? null;
+    $sticky = $sticky ?? true;
 @endphp
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-40 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white dark:focus:bg-white dark:focus:text-stone-900">
     Lewati ke konten
 </a>
 
-<header class="sticky top-0 z-20 border-b border-stone-200/80 dark:border-white/[0.06] bg-[#faf9f7]/80 dark:bg-[#0f0f0e]/80 backdrop-blur-xl">
+<header @class([
+    'z-20 border-b border-stone-200/80 dark:border-white/[0.06] bg-[#faf9f7]/80 dark:bg-[#0f0f0e]/80 backdrop-blur-xl',
+    'sticky top-0' => $sticky,
+    'relative' => ! $sticky,
+])>
     <nav class="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 sm:px-8">
         <a href="/" class="flex items-center gap-3">
             <img src="{{ asset('logo_LAH_thumb.webp') }}" onerror="this.onerror=null;this.src='{{ asset('logo_LAH.jpg') }}'" alt="{{ config('app.name', 'Look at History') }}" width="36" height="36" class="h-9 w-9 rounded-full object-cover ring-1 ring-stone-200 dark:ring-white/10">

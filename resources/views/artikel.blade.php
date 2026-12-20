@@ -478,27 +478,294 @@
                 border: 1px solid rgba(255, 255, 255, 0.08);
                 border-left: 4px solid rgba(255, 255, 255, 0.35);
             }
+
+            .article-body .article-table-block {
+                margin: 1.75rem 0;
+            }
+
+            .article-body .article-table-frame {
+                position: relative;
+                border: 1px solid #e7e5e4;
+                border-radius: 0.875rem;
+                background: #ffffff;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+                overflow: hidden;
+            }
+
+            .dark .article-body .article-table-frame {
+                border-color: rgba(255, 255, 255, 0.08);
+                background: #171716;
+                box-shadow: none;
+            }
+
+            .article-body .article-table-frame::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 2.5rem;
+                pointer-events: none;
+                background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff);
+                opacity: 0;
+                transition: opacity 0.2s ease;
+            }
+
+            .dark .article-body .article-table-frame::after {
+                background: linear-gradient(to right, rgba(23, 23, 22, 0), #171716);
+            }
+
+            .article-body .article-table-block.is-scrollable:not(.is-scrolled-end) .article-table-frame::after {
+                opacity: 1;
+            }
+
+            .article-body .article-table-wrap {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(120, 113, 108, 0.35) transparent;
+            }
+
+            .dark .article-body .article-table-wrap {
+                scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+            }
+
+            .article-body table {
+                width: 100%;
+                border-collapse: collapse;
+                border-spacing: 0;
+                margin: 0;
+                font-size: 0.9375rem;
+                line-height: 1.6;
+                text-align: left;
+                color: #44403c;
+            }
+
+            .dark .article-body table {
+                color: #d6d3d1;
+            }
+
+            .article-body th,
+            .article-body td {
+                padding: 0.875rem 1rem;
+                vertical-align: top;
+                border-bottom: 1px solid #eceae6;
+                border-right: 1px solid #f0efec;
+                overflow-wrap: break-word;
+                word-break: normal;
+            }
+
+            .dark .article-body th,
+            .dark .article-body td {
+                border-bottom-color: rgba(255, 255, 255, 0.06);
+                border-right-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .article-body th:last-child,
+            .article-body td:last-child {
+                border-right: none;
+            }
+
+            .article-body tbody tr:last-child td,
+            .article-body tbody tr:last-child th {
+                border-bottom: none;
+            }
+
+            .article-body td:first-child,
+            .article-body th:first-child {
+                min-width: 7.5rem;
+            }
+
+            .article-body tbody tr:not(.article-table-head-row) td:first-child {
+                font-weight: 500;
+                color: #1c1917;
+            }
+
+            .dark .article-body tbody tr:not(.article-table-head-row) td:first-child {
+                color: #f5f5f4;
+            }
+
+            .article-body td:not(:first-child),
+            .article-body th:not(:first-child) {
+                min-width: 9.5rem;
+            }
+
+            .article-body thead th,
+            .article-body thead td,
+            .article-body th,
+            .article-body tr.article-table-head-row td,
+            .article-body table:not(:has(thead)):not(:has(th)) > tbody > tr:first-child:has(td strong):not(:has(td:not(:has(strong)))) td {
+                background: #f5f4f1;
+                color: #1c1917;
+                font-weight: 600;
+                font-size: 0.875rem;
+                letter-spacing: 0.01em;
+                border-bottom: 1px solid #e2dfd9;
+                vertical-align: bottom;
+            }
+
+            .dark .article-body thead th,
+            .dark .article-body thead td,
+            .dark .article-body th,
+            .dark .article-body tr.article-table-head-row td,
+            .dark .article-body table:not(:has(thead)):not(:has(th)) > tbody > tr:first-child:has(td strong):not(:has(td:not(:has(strong)))) td {
+                background: rgba(255, 255, 255, 0.045);
+                color: #fafaf9;
+                border-bottom-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .article-body tbody tr:nth-child(even):not(.article-table-head-row) {
+                background: rgba(245, 245, 244, 0.45);
+            }
+
+            .dark .article-body tbody tr:nth-child(even):not(.article-table-head-row) {
+                background: rgba(255, 255, 255, 0.015);
+            }
+
+            .article-body tbody tr.article-table-head-row ~ tr:nth-child(even),
+            .article-body table:not(:has(thead)):not(:has(th)) > tbody > tr:first-child:has(td strong):not(:has(td:not(:has(strong)))) ~ tr:nth-child(even) {
+                background: transparent;
+            }
+
+            .article-body tbody tr.article-table-head-row ~ tr:nth-child(odd),
+            .article-body table:not(:has(thead)):not(:has(th)) > tbody > tr:first-child:has(td strong):not(:has(td:not(:has(strong)))) ~ tr:nth-child(odd) {
+                background: rgba(245, 245, 244, 0.45);
+            }
+
+            .dark .article-body tbody tr.article-table-head-row ~ tr:nth-child(odd),
+            .dark .article-body table:not(:has(thead)):not(:has(th)) > tbody > tr:first-child:has(td strong):not(:has(td:not(:has(strong)))) ~ tr:nth-child(odd) {
+                background: rgba(255, 255, 255, 0.015);
+            }
+
+            .article-body tbody tr:not(.article-table-head-row):hover,
+            .article-body tbody tr.article-table-head-row ~ tr:hover {
+                background: rgba(30, 58, 95, 0.035);
+            }
+
+            .dark .article-body tbody tr:not(.article-table-head-row):hover,
+            .dark .article-body tbody tr.article-table-head-row ~ tr:hover {
+                background: rgba(255, 255, 255, 0.035);
+            }
+
+            .article-body td p,
+            .article-body th p {
+                margin: 0;
+            }
+
+            .article-body td p + p,
+            .article-body th p + p {
+                margin-top: 0.4rem;
+            }
+
+            .article-body td strong,
+            .article-body th strong {
+                font-weight: 600;
+                color: #0c0a09;
+            }
+
+            .dark .article-body td strong,
+            .dark .article-body th strong {
+                color: #fafaf9;
+            }
+
+            .article-body td ul,
+            .article-body td ol {
+                margin: 0.25rem 0;
+                padding-left: 1.15rem;
+            }
+
+            .article-body .article-table-hint {
+                display: none;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 0.35rem;
+                margin: 0.45rem 0 0;
+                font-size: 0.75rem;
+                color: #78716c;
+            }
+
+            .dark .article-body .article-table-hint {
+                color: #a8a29e;
+            }
+
+            .article-body .article-table-block.is-scrollable .article-table-hint {
+                display: flex;
+            }
+
+            .article-body .article-table-block.is-scrolled-end .article-table-hint {
+                opacity: 0.45;
+            }
+
+            @media (max-width: 640px) {
+                .article-body .article-table-block {
+                    margin: 1.5rem 0;
+                }
+
+                .article-body .article-table-frame {
+                    border-radius: 0.75rem;
+                }
+
+                .article-body table {
+                    font-size: 0.875rem;
+                    line-height: 1.55;
+                }
+
+                .article-body th,
+                .article-body td {
+                    padding: 0.7rem 0.85rem;
+                }
+
+                .article-body thead th,
+                .article-body thead td,
+                .article-body th,
+                .article-body tr.article-table-head-row td,
+                .article-body table:not(:has(thead)):not(:has(th)) > tbody > tr:first-child:has(td strong):not(:has(td:not(:has(strong)))) td {
+                    font-size: 0.8125rem;
+                }
+
+                .article-body tbody tr:not(.article-table-head-row) td:first-child {
+                    min-width: 7.25rem;
+                }
+
+                .article-body td:not(:first-child),
+                .article-body th:not(:first-child) {
+                    min-width: 10.5rem;
+                }
+            }
         </style>
     </head>
     <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
-        @if ($isPreview ?? false)
-            <div class="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900 shadow-sm dark:border-amber-500/20 dark:bg-amber-950/80 dark:text-amber-200">
-                <div class="flex items-center gap-2">
-                    <span class="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span><strong>Mode Pratinjau:</strong> Artikel ini berstatus <strong class="uppercase font-semibold">{{ $artikel->status }}</strong>@if($artikel->status === 'scheduled' && $artikel->published_at) (dijadwalkan: {{ $artikel->published_at->format('d M Y H:i') }})@endif dan belum terbit untuk publik.</span>
-                </div>
-                @auth
-                    @if (auth()->user()->hasRole('admin') || auth()->id() === $artikel->user_id)
-                        <a href="{{ route('admin.artikel.edit', $artikel) }}" class="inline-flex items-center gap-1 font-semibold underline hover:text-amber-700 dark:hover:text-amber-100">
-                            Kembali ke Editor &rarr;
-                        </a>
-                    @endif
-                @endauth
-            </div>
-        @endif
         <div class="reading-progress"></div>
 
-        @include('partials.site-header', ['active' => 'artikel'])
+        @if ($isPreview ?? false)
+            <div class="sticky top-0 z-30">
+                <div class="border-b border-amber-300/80 bg-amber-50/95 px-4 py-2 text-xs font-medium text-amber-950 backdrop-blur-md dark:border-amber-500/25 dark:bg-[#231a0d]/95 dark:text-amber-200 sm:px-8">
+                    <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-3">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="h-2 w-2 shrink-0 rounded-full bg-amber-500 animate-pulse"></span>
+                            <p class="truncate sm:whitespace-normal">
+                                <strong>Mode Pratinjau:</strong>
+                                <span class="hidden sm:inline">Artikel ini berstatus</span>
+                                <strong class="uppercase font-semibold">{{ $artikel->status }}</strong>@if($artikel->status === 'scheduled' && $artikel->published_at) <span class="hidden md:inline">(dijadwalkan: {{ $artikel->published_at->format('d M Y H:i') }})</span>@endif<span class="hidden sm:inline"> dan belum terbit untuk publik.</span>
+                            </p>
+                        </div>
+                        @auth
+                            @if (auth()->user()->hasRole('admin') || auth()->id() === $artikel->user_id)
+                                <a href="{{ route('admin.artikel.edit', $artikel) }}" class="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-900/10 px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-900/20 dark:bg-amber-400/15 dark:text-amber-100 dark:hover:bg-amber-400/25">
+                                    <span>Kembali ke Editor</span>
+                                    <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            @endif
+                        @endauth
+                    </div>
+                </div>
+                @include('partials.site-header', ['active' => 'artikel', 'sticky' => false])
+            </div>
+        @else
+            @include('partials.site-header', ['active' => 'artikel'])
+        @endif
 
         <main id="main">
             {{-- Hero --}}
@@ -658,6 +925,12 @@
 
                                 return '<img' . $attrs . ($isSelfClosing ? ' />' : '>');
                             }, $articleContent);
+
+                            $articleContent = preg_replace(
+                                '/<table\b[^>]*>.*?<\/table>/is',
+                                '<div class="article-table-block"><div class="article-table-frame"><div class="article-table-wrap">$0</div></div></div>',
+                                $articleContent
+                            ) ?? $articleContent;
                         @endphp
                         <div class="article-body text-[17px] leading-[1.8] text-stone-600 dark:text-stone-300">
                             {!! $articleContent !!}
@@ -912,7 +1185,7 @@
 
                     {{-- Sidebar --}}
                     <aside class="hidden lg:block">
-                        <div class="sticky top-24 space-y-8">
+                        <div class="sticky {{ ($isPreview ?? false) ? 'top-36' : 'top-24' }} space-y-8">
                             {{-- Table of Contents --}}
                             <div class="rounded-2xl border border-stone-200/60 bg-white p-5 dark:border-white/[0.06] dark:bg-[#171716]" id="toc-wrapper">
                                 <button type="button" id="toc-toggle" class="flex w-full items-center justify-between text-left" aria-expanded="true" aria-controls="toc">
@@ -1141,7 +1414,9 @@
                         e.preventDefault();
                         const target = document.getElementById(heading.id);
                         if (target) {
-                            const offset = 100;
+                            const headerEl = document.querySelector('header');
+                            const topBar = headerEl?.closest('.sticky') || headerEl;
+                            const offset = (topBar ? topBar.offsetHeight : 80) + 24;
                             const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
                             window.scrollTo({ top, behavior: 'smooth' });
                             if (isMobile && tocMobileNav && !tocMobileNav.classList.contains('hidden')) {
@@ -1252,6 +1527,50 @@
                 });
             }
 
+            function initResponsiveTables() {
+                document.querySelectorAll('.article-body .article-table-block').forEach((block) => {
+                    const wrap = block.querySelector('.article-table-wrap');
+                    const table = wrap?.querySelector('table');
+                    if (!wrap || !table) return;
+
+                    if (!table.querySelector('thead') && !table.querySelector('th')) {
+                        const firstRow = table.querySelector('tbody > tr:first-child, tr:first-child');
+                        if (firstRow) {
+                            const cells = Array.from(firstRow.children).filter((el) => el.tagName === 'TD');
+                            const nonEmpty = cells.filter((td) => td.textContent.trim().length > 0);
+                            const allBold = nonEmpty.length > 0 && nonEmpty.every((td) => {
+                                const bolds = td.querySelectorAll('strong, b');
+                                if (!bolds.length) return false;
+                                const boldText = Array.from(bolds).map((el) => el.textContent.trim()).join('');
+                                return boldText.length >= td.textContent.trim().length * 0.9;
+                            });
+                            if (allBold) {
+                                firstRow.classList.add('article-table-head-row');
+                            }
+                        }
+                    }
+
+                    if (!block.querySelector('.article-table-hint')) {
+                        const hint = document.createElement('div');
+                        hint.className = 'article-table-hint';
+                        hint.setAttribute('aria-hidden', 'true');
+                        hint.innerHTML = '<span>Geser tabel untuk melihat selengkapnya</span><span aria-hidden="true">&rarr;</span>';
+                        block.appendChild(hint);
+                    }
+
+                    const updateScrollState = () => {
+                        const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
+                        const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
+                        block.classList.toggle('is-scrollable', scrollable);
+                        block.classList.toggle('is-scrolled-end', !scrollable || atEnd);
+                    };
+
+                    wrap.addEventListener('scroll', updateScrollState, { passive: true });
+                    window.addEventListener('resize', updateScrollState, { passive: true });
+                    updateScrollState();
+                });
+            }
+
             document.addEventListener('DOMContentLoaded', () => {
                 initNewsletterForm('newsletter-form');
                 initNewsletterForm('newsletter-form-sidebar');
@@ -1259,6 +1578,7 @@
                 initReplyToggles();
                 initTableOfContents();
                 initImageLightbox();
+                initResponsiveTables();
 
                 initToggleButton(document.getElementById('btn-suka'), (data) => {
                     const icon = document.getElementById('suka-icon');

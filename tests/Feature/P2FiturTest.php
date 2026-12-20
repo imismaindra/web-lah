@@ -537,4 +537,22 @@ class P2FiturTest extends TestCase
             ->assertSee('<meta name="robots" content="index, follow', false)
             ->assertSee('<link rel="canonical" href="'.route('artikel.index').'?page=2">', false);
     }
+
+    public function test_tabel_di_konten_artikel_dibungkus_wadah_responsif_dan_pratinjau_tidak_menimpa_header(): void
+    {
+        $author = $this->makeUser('penulis');
+        $artikel = $this->createArtikel([
+            'user_id' => $author->id,
+            'status' => 'draft',
+            'published_at' => null,
+            'konten' => '<p>Pembuka</p><table><tbody><tr><td><strong>Tanggal</strong></td><td><strong>Peristiwa</strong></td></tr><tr><td>1965</td><td>Krisis</td></tr></tbody></table><p>Penutup</p>',
+        ]);
+
+        $response = $this->actingAs($author)->get(route('admin.artikel.preview', $artikel));
+
+        $response->assertOk()
+            ->assertSee('<div class="article-table-block"><div class="article-table-frame"><div class="article-table-wrap"><table>', false)
+            ->assertSee('Mode Pratinjau:', false)
+            ->assertSee('<header class="z-20 border-b border-stone-200/80 dark:border-white/[0.06] bg-[#faf9f7]/80 dark:bg-[#0f0f0e]/80 backdrop-blur-xl relative">', false);
+    }
 }

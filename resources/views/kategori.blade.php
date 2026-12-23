@@ -10,7 +10,10 @@
 
         @include('partials.seo', [
             'title' => $kategori->nama . ' | Artikel Sejarah | Look at History',
-            'description' => $kategori->deskripsi ?? "Kumpulan artikel sejarah kategori {$kategori->nama}. Jelajahi topik-topik menarik seputar {$kategori->nama} di Look at History.",
+            'description' => \App\Support\Seo::description(
+                $kategori->deskripsi,
+                "Jelajahi kumpulan artikel sejarah kategori {$kategori->nama}, peristiwa penting, dan analisis mendalam di Look at History."
+            ),
             'image' => $kategori->gambar ? asset('storage/' . $kategori->gambar) : asset('logo_LAH.jpg'),
             'url' => route('kategori.show', $kategori),
             'noindex' => $artikels->isEmpty(),

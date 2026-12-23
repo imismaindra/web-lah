@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Komentar;
+use App\Support\PublicCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -50,12 +51,14 @@ class KomentarController extends Controller
 
         if ($validated['action'] === 'approve') {
             Komentar::whereIn('id', $ids)->update(['status' => 'published']);
+            PublicCache::bump();
 
             return back()->with('success', "{$count} komentar berhasil disetujui.");
         }
 
         if ($validated['action'] === 'delete') {
             Komentar::whereIn('id', $ids)->delete();
+            PublicCache::bump();
 
             return back()->with('success', "{$count} komentar berhasil dihapus.");
         }

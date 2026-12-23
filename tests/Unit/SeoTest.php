@@ -35,4 +35,34 @@ class SeoTest extends TestCase
         $this->assertSame('Look at History', Seo::title(''));
         $this->assertSame('Look at History', Seo::title(null));
     }
+
+    public function test_description_expands_short_text_with_fallback(): void
+    {
+        $result = Seo::description(
+            'Penemuan arkeologis, situs, dan warisan budaya.',
+            'Jelajahi kumpulan artikel sejarah kategori Arkeologi & Warisan di Look at History.'
+        );
+
+        $this->assertStringStartsWith('Penemuan arkeologis, situs, dan warisan budaya.', $result);
+        $this->assertGreaterThanOrEqual(110, mb_strlen($result));
+        $this->assertLessThanOrEqual(155, mb_strlen($result));
+    }
+
+    public function test_description_truncates_overlong_text_cleanly(): void
+    {
+        $long = str_repeat('Sejarah peradaban kuno yang membentuk dunia modern ', 6);
+        $result = Seo::description($long, 'Fallback.');
+
+        $this->assertLessThanOrEqual(155, mb_strlen($result));
+        $this->assertStringEndsWith('...', $result);
+    }
+
+    public function test_description_uses_fallback_for_blank_or_dash(): void
+    {
+        $fallback = 'Baca kumpulan artikel sejarah karya penulis di Look at History untuk memahami peristiwa dan peradaban masa lalu.';
+
+        $this->assertSame($fallback, Seo::description('', $fallback));
+        $this->assertSame($fallback, Seo::description('-', $fallback));
+        $this->assertSame($fallback, Seo::description(null, $fallback));
+    }
 }

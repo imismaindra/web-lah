@@ -7,6 +7,7 @@ use App\Services\ExtractBase64Images;
 use App\Services\ImageOptimizer;
 use App\Services\IndexNowService;
 use App\Services\SlugService;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -136,6 +137,8 @@ class Artikel extends Model
         });
 
         static::saved(function (Artikel $artikel) {
+            PublicCache::bump();
+
             if (Schema::hasTable('artikel_links')) {
                 app(ContentClusterService::class)->syncInternalLinks($artikel);
             }
@@ -165,6 +168,9 @@ class Artikel extends Model
                 }
             }
         });
+
+        static::deleted(fn () => PublicCache::bump());
+        static::restored(fn () => PublicCache::bump());
     }
 
     public function pillar(): BelongsTo

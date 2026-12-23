@@ -1,9 +1,17 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@source '../views/*.blade.php';
+@source '../views/auth/*.blade.php';
+@source '../views/errors/*.blade.php';
+@source '../views/layouts/auth.blade.php';
+@source '../views/newsletter/*.blade.php';
+@source '../views/pagination/*.blade.php';
+@source '../views/partials/*.blade.php';
+@source '../js/**/*.js';
+@source '../../app/Services/InternalLinker.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',

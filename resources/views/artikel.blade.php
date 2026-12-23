@@ -11,7 +11,10 @@
         <title>{{ \App\Support\Seo::title($seoTitle) }}</title>
 
         @php
-            $articleDescription = $artikel->meta_description ?: ($artikel->ringkasan ?? Str::limit(strip_tags($artikel->konten), 160));
+            $articleDescription = \App\Support\Seo::description(
+                $artikel->meta_description ?: ($artikel->ringkasan ?: $artikel->konten),
+                "Baca artikel sejarah lengkap tentang {$artikel->judul} di Look at History. Pelajari latar belakang, fakta penting, dan dampaknya."
+            );
             $articleImage = $artikel->og_image
                 ? asset('storage/' . $artikel->og_image)
                 : ($artikel->gambar ? asset('storage/' . $artikel->gambar) : asset('logo_LAH.jpg'));

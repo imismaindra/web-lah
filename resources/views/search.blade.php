@@ -8,7 +8,10 @@
         <title>{{ \App\Support\Seo::title('Hasil Pencarian: ' . ($query ?? '')) }}</title>
         @include('partials.seo', [
             'title' => 'Hasil Pencarian: ' . ($query ?? ''),
-            'description' => $total > 0 ? "Ditemukan {$total} artikel untuk \"{$query}\"" : "Tidak ada hasil untuk \"{$query}\"",
+            'description' => \App\Support\Seo::description(
+                $query ? ($total > 0 ? "Ditemukan {$total} artikel sejarah untuk \"{$query}\"." : "Tidak ada hasil untuk \"{$query}\".") : '',
+                'Cari artikel sejarah dunia dan Nusantara berdasarkan tokoh, peristiwa, era, dan topik di arsip Look at History.'
+            ),
             'noindex' => true,
             'section' => 'Pencarian',
         ])

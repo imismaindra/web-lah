@@ -1,6 +1,7 @@
 @php
     $title = $title ?? config('app.name', 'Look at History');
-    $description = $description ?? 'Blog sejarah dunia ringkas & terpercaya. Temukan artikel peradaban kuno, perang dunia, tokoh sejarah, dan peristiwa penting masa lalu.';
+    $defaultDescription = 'Blog sejarah dunia ringkas & terpercaya. Temukan artikel peradaban kuno, perang dunia, tokoh sejarah, dan peristiwa penting masa lalu.';
+    $description = \App\Support\Seo::description($description ?? null, $defaultDescription, 0, 155);
     $image = $image ?? asset('logo_LAH.jpg');
     $noindex = $noindex ?? false;
     $isPreview = $isPreview ?? false;

@@ -33,69 +33,74 @@ use App\Models\Reaksi;
 use App\Models\Topik;
 use App\Models\UrlRedirect;
 use App\Services\AnalyticsTracker;
+use App\Support\PublicCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $featuredArtikel = Artikel::with('kategori')
-        ->published()
-        ->latest('published_at')
-        ->first();
+    $data = PublicCache::remember('home.data', 600, function () {
+        $featuredArtikel = Artikel::with('kategori')
+            ->published()
+            ->latest('published_at')
+            ->first();
 
-    $latestArtikels = Artikel::with('kategori')
-        ->published()
-        ->latest('published_at')
-        ->skip(1)
-        ->take(6)
-        ->get();
+        $latestArtikels = Artikel::with('kategori')
+            ->published()
+            ->latest('published_at')
+            ->skip(1)
+            ->take(6)
+            ->get();
 
-    $kategoris = Kategori::withCount(['artikel' => function ($q) {
-        $q->published();
-    }])->whereHas('artikel', fn ($q) => $q->published())->orderByDesc('artikel_count')->get();
+        $kategoris = Kategori::withCount(['artikel' => function ($q) {
+            $q->published();
+        }])->whereHas('artikel', fn ($q) => $q->published())->orderByDesc('artikel_count')->get();
 
-    $popularArtikels = Artikel::published()
-        ->orderByDesc('views')
-        ->take(5)
-        ->get();
+        $popularArtikels = Artikel::published()
+            ->orderByDesc('views')
+            ->take(5)
+            ->get();
 
-    $eras = Era::withCount(['artikel' => function ($q) {
-        $q->published();
-    }])->whereHas('artikel', fn ($q) => $q->published())->orderBy('urutan')->get();
+        $eras = Era::withCount(['artikel' => function ($q) {
+            $q->published();
+        }])->whereHas('artikel', fn ($q) => $q->published())->orderBy('urutan')->get();
 
-    $topiks = Topik::query()
-        ->whereHas('artikel', fn ($q) => $q->published())
-        ->withCount(['artikel' => fn ($q) => $q->published()])
-        ->orderBy('urutan')
-        ->get();
+        $topiks = Topik::query()
+            ->whereHas('artikel', fn ($q) => $q->published())
+            ->withCount(['artikel' => fn ($q) => $q->published()])
+            ->orderBy('urutan')
+            ->get();
 
-    $kategoriSorotan = Kategori::withCount(['artikel' => fn ($q) => $q->published()])
-        ->whereHas('artikel', fn ($q) => $q->published())
-        ->orderByDesc('artikel_count')->take(3)->get()
-        ->load(['artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori')]);
+        $kategoriSorotan = Kategori::withCount(['artikel' => fn ($q) => $q->published()])
+            ->whereHas('artikel', fn ($q) => $q->published())
+            ->orderByDesc('artikel_count')->take(3)->get()
+            ->load(['artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori')]);
 
-    $totalArtikels = Artikel::published()->count();
+        $totalArtikels = Artikel::published()->count();
 
-    return view('welcome', compact(
-        'featuredArtikel',
-        'latestArtikels',
-        'kategoris',
-        'popularArtikels',
-        'eras',
-        'topiks',
-        'kategoriSorotan',
-        'totalArtikels',
-    ));
+        return compact(
+            'featuredArtikel',
+            'latestArtikels',
+            'kategoris',
+            'popularArtikels',
+            'eras',
+            'topiks',
+            'kategoriSorotan',
+            'totalArtikels',
+        );
+    });
+
+    return view('welcome', $data);
 });
 
 Route::get('/tentang', function () {
-    $statistik = [
+    $statistik = PublicCache::remember('tentang.stats', 600, fn () => [
         'artikel' => Artikel::published()->count(),
         'kategori' => Kategori::count(),
         'era' => Era::count(),
         'topik' => Topik::count(),
         'pembaca' => Artikel::published()->sum('views'),
-    ];
+    ]);
 
     return view('tentang', compact('statistik'));
 })->name('tentang');
@@ -152,137 +157,145 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/sitemap.xml', function () {
-    $publishedArticles = fn ($query) => $query->published();
+    $xml = PublicCache::remember('sitemap.xml', 1800, function () {
+        $publishedArticles = fn ($query) => $query->published();
 
-    $artikels = Artikel::published()
-        ->where('noindex', false)
-        ->latest('published_at')
-        ->get();
-    $latestArticleUpdate = $artikels->max('updated_at');
+        $artikels = Artikel::published()
+            ->where('noindex', false)
+            ->latest('published_at')
+            ->get();
+        $latestArticleUpdate = $artikels->max('updated_at');
 
-    $kategoris = Kategori::query()
-        ->whereHas('artikel', $publishedArticles)
-        ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
-        ->get();
+        $kategoris = Kategori::query()
+            ->whereHas('artikel', $publishedArticles)
+            ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
+            ->get();
 
-    $eras = Era::query()
-        ->whereHas('artikel', $publishedArticles)
-        ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
-        ->get();
+        $eras = Era::query()
+            ->whereHas('artikel', $publishedArticles)
+            ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
+            ->get();
 
-    $topiks = Topik::query()
-        ->whereHas('artikel', $publishedArticles)
-        ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
-        ->get();
+        $topiks = Topik::query()
+            ->whereHas('artikel', $publishedArticles)
+            ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
+            ->get();
 
-    $penulises = Penulis::query()
-        ->whereHas('artikel', $publishedArticles)
-        ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
-        ->get();
+        $penulises = Penulis::query()
+            ->whereHas('artikel', $publishedArticles)
+            ->withMax(['artikel as latest_article_updated_at' => $publishedArticles], 'updated_at')
+            ->get();
 
-    $resolveLastmod = static function ($model) {
-        $timestamps = collect([
-            $model->updated_at,
-            $model->latest_article_updated_at,
-        ])->filter();
+        $resolveLastmod = static function ($model) {
+            $timestamps = collect([
+                $model->updated_at,
+                $model->latest_article_updated_at,
+            ])->filter();
 
-        if ($timestamps->isEmpty()) {
-            return null;
-        }
+            if ($timestamps->isEmpty()) {
+                return null;
+            }
 
-        return $timestamps
-            ->map(fn ($timestamp) => Carbon::parse($timestamp))
-            ->sort()
-            ->last()
-            ->toAtomString();
-    };
+            return $timestamps
+                ->map(fn ($timestamp) => Carbon::parse($timestamp))
+                ->sort()
+                ->last()
+                ->toAtomString();
+        };
 
-    $staticUrls = [
-        [
-            'url' => url('/'),
-            'lastmod' => $latestArticleUpdate?->toAtomString(),
-            'changefreq' => 'daily',
-            'priority' => '1.0',
-        ],
-        [
-            'url' => route('artikel.index'),
-            'lastmod' => $latestArticleUpdate?->toAtomString(),
-            'changefreq' => 'daily',
-            'priority' => '0.9',
-        ],
-        [
-            'url' => route('kategori.index'),
-            'lastmod' => $latestArticleUpdate?->toAtomString(),
-            'changefreq' => 'daily',
-            'priority' => '0.8',
-        ],
-        ['url' => route('tentang'), 'changefreq' => 'monthly', 'priority' => '0.5'],
-        ['url' => route('kontak'), 'changefreq' => 'monthly', 'priority' => '0.4'],
-        ['url' => route('privasi'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-    ];
-
-    $articleUrls = $artikels->map(function ($artikel) {
-        $entry = [
-            'url' => route('artikel.show', $artikel),
-            'lastmod' => ($artikel->content_updated_at ?? $artikel->updated_at)?->toAtomString(),
-            'changefreq' => 'weekly',
-            'priority' => '0.8',
+        $staticUrls = [
+            [
+                'url' => url('/'),
+                'lastmod' => $latestArticleUpdate?->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '1.0',
+            ],
+            [
+                'url' => route('artikel.index'),
+                'lastmod' => $latestArticleUpdate?->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '0.9',
+            ],
+            [
+                'url' => route('kategori.index'),
+                'lastmod' => $latestArticleUpdate?->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '0.8',
+            ],
+            ['url' => route('tentang'), 'changefreq' => 'monthly', 'priority' => '0.5'],
+            ['url' => route('kontak'), 'changefreq' => 'monthly', 'priority' => '0.4'],
+            ['url' => route('privasi'), 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];
 
-        if ($artikel->gambar) {
-            $entry['image'] = [
-                'loc' => asset('storage/'.$artikel->gambar),
-                'title' => $artikel->judul,
+        $articleUrls = $artikels->map(function ($artikel) {
+            $entry = [
+                'url' => route('artikel.show', $artikel),
+                'lastmod' => ($artikel->content_updated_at ?? $artikel->updated_at)?->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
             ];
-        }
 
-        return $entry;
+            if ($artikel->gambar) {
+                $entry['image'] = [
+                    'loc' => asset('storage/'.$artikel->gambar),
+                    'title' => $artikel->judul,
+                ];
+            }
+
+            return $entry;
+        });
+
+        $categoryUrls = $kategoris->map(fn ($kategori) => [
+            'url' => route('kategori.show', $kategori),
+            'lastmod' => $resolveLastmod($kategori),
+            'changefreq' => 'daily',
+            'priority' => '0.6',
+        ]);
+
+        $eraUrls = $eras->map(fn ($era) => [
+            'url' => route('era.show', $era),
+            'lastmod' => $resolveLastmod($era),
+            'changefreq' => 'weekly',
+            'priority' => '0.6',
+        ]);
+
+        $topicUrls = $topiks->map(fn ($topik) => [
+            'url' => route('topik.show', $topik),
+            'lastmod' => $resolveLastmod($topik),
+            'changefreq' => 'weekly',
+            'priority' => '0.5',
+        ]);
+
+        $authorUrls = $penulises->map(fn ($penulis) => [
+            'url' => route('penulis.show', $penulis),
+            'lastmod' => $resolveLastmod($penulis),
+            'changefreq' => 'monthly',
+            'priority' => '0.4',
+        ]);
+
+        $urls = $articleUrls
+            ->concat($staticUrls)
+            ->concat($categoryUrls)
+            ->concat($eraUrls)
+            ->concat($topicUrls)
+            ->concat($authorUrls)
+            ->values()
+            ->all();
+
+        return view('sitemap', compact('urls'))->render();
     });
 
-    $categoryUrls = $kategoris->map(fn ($kategori) => [
-        'url' => route('kategori.show', $kategori),
-        'lastmod' => $resolveLastmod($kategori),
-        'changefreq' => 'daily',
-        'priority' => '0.6',
-    ]);
-
-    $eraUrls = $eras->map(fn ($era) => [
-        'url' => route('era.show', $era),
-        'lastmod' => $resolveLastmod($era),
-        'changefreq' => 'weekly',
-        'priority' => '0.6',
-    ]);
-
-    $topicUrls = $topiks->map(fn ($topik) => [
-        'url' => route('topik.show', $topik),
-        'lastmod' => $resolveLastmod($topik),
-        'changefreq' => 'weekly',
-        'priority' => '0.5',
-    ]);
-
-    $authorUrls = $penulises->map(fn ($penulis) => [
-        'url' => route('penulis.show', $penulis),
-        'lastmod' => $resolveLastmod($penulis),
-        'changefreq' => 'monthly',
-        'priority' => '0.4',
-    ]);
-
-    $urls = $articleUrls
-        ->concat($staticUrls)
-        ->concat($categoryUrls)
-        ->concat($eraUrls)
-        ->concat($topicUrls)
-        ->concat($authorUrls)
-        ->values()
-        ->all();
-
-    return response()->view('sitemap', compact('urls'))->header('Content-Type', 'application/xml');
+    return response($xml, 200)->header('Content-Type', 'application/xml');
 })->name('sitemap');
 
 Route::get('/feed', function () {
-    $artikels = Artikel::published()->latest('published_at')->take(20)->get();
+    $xml = PublicCache::remember('feed.xml', 1800, function () {
+        $artikels = Artikel::published()->latest('published_at')->take(20)->get();
 
-    return response()->view('rss', compact('artikels'))
+        return view('rss', compact('artikels'))->render();
+    });
+
+    return response($xml, 200)
         ->header('Content-Type', 'application/xml')
         ->header('X-Robots-Tag', 'noindex, follow');
 })->name('feed');
@@ -290,16 +303,18 @@ Route::get('/feed', function () {
 Route::get('/llms.txt', LlmsTxtController::class)->name('llms');
 
 Route::get('/kategori', function () {
-    $publishedArticles = fn ($query) => $query->published();
+    $kategoris = PublicCache::remember('kategori.index', 600, function () {
+        $publishedArticles = fn ($query) => $query->published();
 
-    $kategoris = Kategori::query()
-        ->withCount(['artikel' => $publishedArticles])
-        ->whereHas('artikel', $publishedArticles)
-        ->orderByDesc('artikel_count')
-        ->get()
-        ->load([
-            'artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori'),
-        ]);
+        return Kategori::query()
+            ->withCount(['artikel' => $publishedArticles])
+            ->whereHas('artikel', $publishedArticles)
+            ->orderByDesc('artikel_count')
+            ->get()
+            ->load([
+                'artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori'),
+            ]);
+    });
 
     return view('kategori-index', compact('kategoris'));
 })->name('kategori.index');
@@ -408,37 +423,41 @@ Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
         ->latest()
         ->get();
 
-    $relatedTopikIds = $artikel->topiks->modelKeys();
+    $relatedArtikels = PublicCache::remember("artikel.{$artikel->id}.related", 600, function () use ($artikel) {
+        $relatedTopikIds = $artikel->topiks->modelKeys();
 
-    $relatedArtikels = Artikel::published()
-        ->where('id', '!=', $artikel->id)
-        ->with('kategori')
-        ->withCount([
-            'topiks as matching_topiks_count' => fn ($query) => $query->whereIn('topiks.id', $relatedTopikIds),
-        ])
-        ->when($artikel->kategori_id, fn ($query) => $query->orderByRaw(
-            'CASE WHEN kategori_id = ? THEN 1 ELSE 0 END DESC',
-            [$artikel->kategori_id]
-        ))
-        ->when($artikel->era_id, fn ($query) => $query->orderByRaw(
-            'CASE WHEN era_id = ? THEN 1 ELSE 0 END DESC',
-            [$artikel->era_id]
-        ))
-        ->orderByDesc('matching_topiks_count')
-        ->latest('published_at')
-        ->take(3)
-        ->get();
-
-    if ($relatedArtikels->count() < 3) {
-        $fallbackArtikels = Artikel::published()
-            ->whereNotIn('id', $relatedArtikels->pluck('id')->push($artikel->id))
+        $related = Artikel::published()
+            ->where('id', '!=', $artikel->id)
             ->with('kategori')
+            ->withCount([
+                'topiks as matching_topiks_count' => fn ($query) => $query->whereIn('topiks.id', $relatedTopikIds),
+            ])
+            ->when($artikel->kategori_id, fn ($query) => $query->orderByRaw(
+                'CASE WHEN kategori_id = ? THEN 1 ELSE 0 END DESC',
+                [$artikel->kategori_id]
+            ))
+            ->when($artikel->era_id, fn ($query) => $query->orderByRaw(
+                'CASE WHEN era_id = ? THEN 1 ELSE 0 END DESC',
+                [$artikel->era_id]
+            ))
+            ->orderByDesc('matching_topiks_count')
             ->latest('published_at')
-            ->take(3 - $relatedArtikels->count())
+            ->take(3)
             ->get();
 
-        $relatedArtikels = $relatedArtikels->concat($fallbackArtikels);
-    }
+        if ($related->count() < 3) {
+            $fallbackArtikels = Artikel::published()
+                ->whereNotIn('id', $related->pluck('id')->push($artikel->id))
+                ->with('kategori')
+                ->latest('published_at')
+                ->take(3 - $related->count())
+                ->get();
+
+            $related = $related->concat($fallbackArtikels);
+        }
+
+        return $related;
+    });
 
     return view('artikel', compact(
         'artikel',

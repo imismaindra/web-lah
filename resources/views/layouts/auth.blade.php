@@ -5,6 +5,7 @@
         @include('partials.theme-init')
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, follow">
+        <meta name="description" content="{{ \App\Support\Seo::description($__env->yieldContent('meta_description', $__env->yieldContent('subtitle')), 'Akses akun Look at History untuk membaca, menyimpan bookmark, dan mengelola artikel sejarah dunia dan Nusantara.') }}">
 
         <title>{{ \App\Support\Seo::title($__env->yieldContent('title', 'Masuk')) }}</title>
 

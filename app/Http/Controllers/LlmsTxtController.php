@@ -6,12 +6,21 @@ use App\Models\Artikel;
 use App\Models\Era;
 use App\Models\Kategori;
 use App\Models\Topik;
+use App\Support\PublicCache;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class LlmsTxtController extends Controller
 {
     public function __invoke(): Response
+    {
+        $content = PublicCache::remember('llms.txt', 1800, fn () => $this->renderContent());
+
+        return response($content, 200)
+            ->header('Content-Type', 'text/plain; charset=utf-8');
+    }
+
+    private function renderContent(): string
     {
         $indexableArticles = fn ($query) => $query->published()->where('noindex', false);
 
@@ -131,8 +140,7 @@ class LlmsTxtController extends Controller
             $this->formatLink('Instagram @lookathistory', 'https://www.instagram.com/lookathistory/', 'Kanal Instagram resmi Look at History.'),
         ]);
 
-        return response(implode("\n\n", $sections)."\n", 200)
-            ->header('Content-Type', 'text/plain; charset=utf-8');
+        return implode("\n\n", $sections)."\n";
     }
 
     /**

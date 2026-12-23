@@ -8,9 +8,10 @@
 
         @php
             $eraTitle = $era->nama . ' (' . $era->periode . ')';
-            $eraDesc = $era->deskripsi
-                ? \Illuminate\Support\Str::limit(strip_tags($era->deskripsi), 145)
-                : "Jelajahi artikel sejarah era {$era->nama} ({$era->periode}): peristiwa, peradaban, tokoh, dan fakta penting yang membentuk dunia dari masa ini.";
+            $eraDesc = \App\Support\Seo::description(
+                $era->deskripsi,
+                "Jelajahi artikel sejarah era {$era->nama} ({$era->periode}): peristiwa, peradaban, tokoh, dan fakta penting di Look at History."
+            );
         @endphp
         <title>{{ \App\Support\Seo::title($eraTitle) }}</title>
 

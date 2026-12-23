@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\SlugService;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,9 @@ class Penulis extends Model
                 );
             }
         });
+
+        static::saved(fn () => PublicCache::bump());
+        static::deleted(fn () => PublicCache::bump());
     }
 
     public function user(): BelongsTo

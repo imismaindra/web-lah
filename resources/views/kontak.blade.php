@@ -9,7 +9,7 @@
 
         @include('partials.seo', [
             'title' => 'Kontak | ' . config('app.name', 'Look at History'),
-            'description' => 'Hubungi redaksi Look at History untuk pertanyaan, saran, atau kerja sama. Kami membaca setiap pesan.',
+            'description' => 'Hubungi redaksi Look at History untuk pertanyaan, saran topik sejarah, koreksi fakta, atau kerja sama editorial bersama tim kami.',
             'url' => route('kontak'),
         ])
 

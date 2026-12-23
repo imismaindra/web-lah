@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Era;
 use App\Models\Kategori;
+use App\Support\PublicCache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,22 +24,24 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('partials.site-footer', function ($view) {
-            $footerKategoris = rescue(function () {
-                return Kategori::whereHas('artikel', fn ($q) => $q->published())
-                    ->withCount(['artikel' => fn ($q) => $q->published()])
-                    ->orderByDesc('artikel_count')
-                    ->take(5)
-                    ->get();
-            }, collect(), false);
+            $footerData = rescue(function () {
+                return PublicCache::remember('footer.nav', 3600, function () {
+                    $footerKategoris = Kategori::whereHas('artikel', fn ($q) => $q->published())
+                        ->withCount(['artikel' => fn ($q) => $q->published()])
+                        ->orderByDesc('artikel_count')
+                        ->take(5)
+                        ->get();
 
-            $footerEras = rescue(function () {
-                return Era::whereHas('artikel', fn ($q) => $q->published())
-                    ->orderBy('urutan')
-                    ->take(5)
-                    ->get();
-            }, collect(), false);
+                    $footerEras = Era::whereHas('artikel', fn ($q) => $q->published())
+                        ->orderBy('urutan')
+                        ->take(5)
+                        ->get();
 
-            $view->with(compact('footerKategoris', 'footerEras'));
+                    return compact('footerKategoris', 'footerEras');
+                });
+            }, ['footerKategoris' => collect(), 'footerEras' => collect()], false);
+
+            $view->with($footerData);
         });
     }
 }

@@ -30,7 +30,10 @@
 
         @include('partials.seo', [
             'title' => $penulis->nama,
-            'description' => $penulis->bio ?? 'Halaman profil penulis ' . $penulis->nama . ' di ' . config('app.name', 'Look at History'),
+            'description' => \App\Support\Seo::description(
+                $penulis->bio,
+                "Baca kumpulan artikel sejarah karya {$penulis->nama} di Look at History. Temukan ulasan peristiwa, tokoh, dan peradaban masa lalu."
+            ),
             'image' => $penulis->avatar ? asset('storage/' . $penulis->avatar) : asset('logo_LAH.jpg'),
             'url' => $authorProfileUrl,
             'noindex' => $artikels->isEmpty(),

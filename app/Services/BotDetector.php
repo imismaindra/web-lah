@@ -43,6 +43,14 @@ class BotDetector
         'axios',
         'go-http-client',
         'java',
+        'chatgpt-user',
+        'claude-user',
+        'claude-web',
+        'anthropic-ai',
+        'perplexity-user',
+        'meta-externalagent',
+        'meta-externalfetcher',
+        'cohere-ai',
     ];
 
     public static function isBot(?string $userAgent): bool

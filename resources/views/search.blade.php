@@ -21,41 +21,41 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         @include('partials.site-header')
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
             {{-- Masthead + Search --}}
             <section class="border-b border-stone-200/80 dark:border-white/[0.06] pb-8 pt-10 sm:pt-12">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
                         Pencarian Arsip
                     </p>
                     @if($query)
-                        <p class="text-xs font-medium text-stone-400 dark:text-stone-500">
+                        <p class="text-xs font-medium text-stone-500 dark:text-stone-400">
                             {{ $total > 0 ? number_format($total).' artikel ditemukan' : 'Tidak ada hasil' }}
                         </p>
                     @else
-                        <p class="text-xs font-medium text-stone-400 dark:text-stone-500">{{ \App\Models\Artikel::published()->count() }} artikel terindeks</p>
+                        <p class="text-xs font-medium text-stone-500 dark:text-stone-400">{{ \App\Models\Artikel::published()->count() }} artikel terindeks</p>
                     @endif
                 </div>
 
                 <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                     <div class="max-w-2xl">
                         @if($query)
-                            <h1 class="font-serif text-3xl font-bold leading-[0.95] tracking-tight sm:text-4xl">
-                                <span class="text-stone-400 dark:text-stone-500 font-normal text-xl sm:text-2xl block mb-2">Hasil untuk</span>
+                            <h1 class="font-serif text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                                <span class="font-sans text-stone-500 dark:text-stone-400 font-medium text-base sm:text-2xl block mb-2">Hasil untuk</span>
                                 <span class="text-balance">“{{ $query }}”</span>
                             </h1>
                             <p class="mt-3 text-sm leading-relaxed text-stone-500 dark:text-stone-400 max-w-xl">
                                 @if($total > 0)
-                                    Ditemukan <span class="font-semibold text-stone-700 dark:text-stone-200">{{ $total }}</span> artikel. Diurutkan terbaru, klik untuk membaca lengkap.
+                                    Ditemukan <span class="font-semibold text-stone-700 dark:text-stone-200">{{ $total }}</span> artikel.
                                 @else
                                     Tidak ada artikel cocok. Coba kata kunci lain atau telusuri kategori.
                                 @endif
                             </p>
                         @else
-                            <h1 class="font-serif text-3xl font-bold leading-[0.95] tracking-tight sm:text-4xl text-balance">Cari di arsip sejarah</h1>
+                            <h1 class="font-serif text-3xl font-bold leading-tight tracking-tight sm:text-4xl text-balance">Cari di arsip sejarah</h1>
                             <p class="mt-3 text-sm leading-relaxed text-stone-500 dark:text-stone-400 max-w-xl">Ketik tokoh, peristiwa, era, atau topik. Minimal 2 karakter.</p>
                         @endif
                     </div>
@@ -68,7 +68,7 @@
                                 type="text"
                                 name="q"
                                 value="{{ $query ?? '' }}"
-                                placeholder="Mis. Perang Dunia, Majapahit, Revolusi..."
+                                placeholder="Cari sejarah"
                                 autofocus
                                 class="w-full rounded-xl border border-stone-200 bg-white px-4 py-3.5 pl-11 pr-24 text-sm placeholder:text-stone-400 focus:border-[#1e3a5f] focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-200 dark:placeholder:text-stone-500 dark:focus:border-stone-400 dark:focus:ring-stone-400/20"
                             >
@@ -76,7 +76,7 @@
                             <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-800 active:scale-[0.98] dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200">Cari</button>
                         </div>
                         <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                            <span class="text-[11px] font-semibold text-stone-400 dark:text-stone-500 mr-1">Coba:</span>
+                            <span class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 mr-1">Coba:</span>
                             @foreach(['Perang Dunia','Majapahit','Kolonial','Revolusi'] as $s)
                                 <a href="{{ route('search', ['q' => $s]) }}" class="rounded-full border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-600 transition hover:border-stone-300 hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:bg-white/[0.06]">{{ $s }}</a>
                             @endforeach
@@ -89,11 +89,11 @@
                     <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-stone-200/60 pt-4 dark:border-white/[0.06]">
                         <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">Filter:</span>
 
-                        <form method="GET" action="{{ route('search') }}" class="flex flex-wrap items-center gap-2">
+                        <form method="GET" action="{{ route('search') }}" class="archive-filters">
                             <input type="hidden" name="q" value="{{ $query }}">
 
                             {{-- Kategori --}}
-                            <select name="kategori" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                            <select aria-label="Kategori" name="kategori" onchange="this.form.submit()">
                                 <option value="">Semua Kategori</option>
                                 @foreach ($kategoris as $k)
                                     <option value="{{ $k->slug }}" {{ request('kategori') === $k->slug ? 'selected' : '' }}>{{ $k->nama }}</option>
@@ -101,7 +101,7 @@
                             </select>
 
                             {{-- Era --}}
-                            <select name="era" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                            <select aria-label="Era" name="era" onchange="this.form.submit()">
                                 <option value="">Semua Era</option>
                                 @foreach ($eras as $e)
                                     <option value="{{ $e->slug }}" {{ request('era') === $e->slug ? 'selected' : '' }}>{{ $e->nama }}</option>
@@ -109,7 +109,7 @@
                             </select>
 
                             {{-- Urutan --}}
-                            <select name="urut" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-700 outline-none transition focus:border-[#1e3a5f] dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                            <select aria-label="Urutan" name="urut" onchange="this.form.submit()">
                                 <option value="">Terbaru</option>
                                 <option value="populer" {{ request('urut') === 'populer' ? 'selected' : '' }}>Paling Populer</option>
                             </select>
@@ -140,12 +140,12 @@
                                     <span class="absolute left-3 top-3 rounded-full bg-[#1e3a5f] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white dark:bg-white/20 dark:text-white dark:backdrop-blur-sm">Paling relevan</span>
                                 </div>
                                 <div class="flex flex-1 flex-col p-6 sm:p-7">
-                                    <div class="flex items-center gap-2 text-xs font-semibold">
+                                    <div class="flex flex-wrap items-center gap-2 text-sm font-medium">
                                         <span class="text-[#1e3a5f] dark:text-stone-300">{{ $featured->kategori->nama ?? 'Umum' }}</span>
                                         <span class="text-stone-300 dark:text-stone-600">&middot;</span>
-                                        <span class="font-normal text-stone-400 dark:text-stone-500">{{ ($featured->published_at ?? $featured->created_at)->translatedFormat('d M Y') }}</span>
+                                        <span class="font-normal text-stone-500 dark:text-stone-400">{{ ($featured->published_at ?? $featured->created_at)->copy()->locale('id')->translatedFormat('d M Y') }}</span>
                                         <span class="text-stone-300 dark:text-stone-600">&middot;</span>
-                                        <span class="font-normal text-stone-400 dark:text-stone-500">{{ $featured->reading_time ?? 1 }} menit</span>
+                                        <span class="font-normal text-stone-500 dark:text-stone-400">{{ $featured->reading_time ?? 1 }} menit</span>
                                     </div>
                                     <h2 class="mt-3 font-serif text-xl font-bold leading-tight tracking-tight group-hover:text-[#1e3a5f] dark:group-hover:text-white sm:text-2xl">{{ $featured->judul }}</h2>
                                     <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ $featured->ringkasan ?? Str::limit(strip_tags($featured->konten), 160) }}</p>
@@ -165,12 +165,12 @@
                                             @endif
                                         </div>
                                         <div class="min-w-0 flex-1">
-                                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
+                                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium">
                                                 <span class="rounded-full bg-stone-900 px-2 py-0.5 text-white dark:bg-white dark:text-stone-900">{{ $artikel->kategori->nama ?? 'Umum' }}</span>
-                                                <span class="font-normal text-stone-500 dark:text-stone-400">{{ $artikel->created_at->translatedFormat('d M Y') }}</span>
+                                                <span class="font-normal text-stone-500 dark:text-stone-400">{{ $artikel->created_at->copy()->locale('id')->translatedFormat('d M Y') }}</span>
                                             </div>
-                                            <h3 class="mt-2 line-clamp-2 font-serif text-[15px] font-bold leading-snug group-hover:text-[#1e3a5f] dark:group-hover:text-white">{{ $artikel->judul }}</h3>
-                                            <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">{{ $artikel->ringkasan ?? Str::limit(strip_tags($artikel->konten), 120) }}</p>
+                                            <h3 class="mt-2 font-serif text-xl font-bold leading-snug group-hover:text-[#1e3a5f] dark:group-hover:text-white">{{ $artikel->judul }}</h3>
+                                            <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ $artikel->ringkasan ?? Str::limit(strip_tags($artikel->konten), 120) }}</p>
                                         </div>
                                         <span class="hidden self-center text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-stone-500 dark:text-stone-600 sm:block">&rarr;</span>
                                     </a>
@@ -239,7 +239,7 @@
                                 ['label'=>'Tokoh','items'=>['Soekarno','Kartini','Diponegoro']],
                             ] as $group)
                                 <div class="rounded-xl border border-stone-100 bg-stone-50 p-4 dark:border-white/[0.06] dark:bg-white/[0.03]">
-                                    <p class="text-[11px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">{{ $group['label'] }}</p>
+                                    <p class="text-[11px] font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{{ $group['label'] }}</p>
                                     <div class="mt-2 flex flex-wrap gap-1.5">
                                         @foreach($group['items'] as $it)
                                             <a href="{{ route('search',['q'=>$it]) }}" class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-stone-900 hover:text-white hover:ring-stone-900 dark:bg-white/5 dark:text-stone-300 dark:ring-white/10 dark:hover:bg-white dark:hover:text-stone-900">{{ $it }}</a>

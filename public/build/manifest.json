@@ -1,7 +1,7 @@
 {
-  "_fonts-ZlUTESbe.css": {
-    "file": "assets/fonts-ZlUTESbe.css",
-    "src": "_fonts-ZlUTESbe.css"
+  "_fonts-lBpvMoks.css": {
+    "file": "assets/fonts-lBpvMoks.css",
+    "src": "_fonts-lBpvMoks.css"
   },
   "_plus-jakarta-sans-400-normal-BDKaGhyp.woff": {
     "file": "assets/plus-jakarta-sans-400-normal-BDKaGhyp.woff",
@@ -43,8 +43,16 @@
     "file": "assets/plus-jakarta-sans-800-normal-CusIZhrK.woff2",
     "src": "_plus-jakarta-sans-800-normal-CusIZhrK.woff2"
   },
+  "_source-serif-4-700-normal-C30JPKlG.woff": {
+    "file": "assets/source-serif-4-700-normal-C30JPKlG.woff",
+    "src": "_source-serif-4-700-normal-C30JPKlG.woff"
+  },
+  "_source-serif-4-700-normal-CGGdTIBe.woff2": {
+    "file": "assets/source-serif-4-700-normal-CGGdTIBe.woff2",
+    "src": "_source-serif-4-700-normal-CGGdTIBe.woff2"
+  },
   "resources/css/admin.css": {
-    "file": "assets/admin-C5pF2D2a.css",
+    "file": "assets/admin-BMu6iO19.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -53,7 +61,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BEPb1RXr.css",
+    "file": "assets/app-shBKVQ7r.css",
     "name": "app",
     "names": [
       "app.css"

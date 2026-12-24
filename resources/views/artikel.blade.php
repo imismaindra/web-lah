@@ -275,6 +275,11 @@
                 margin-right: auto;
             }
 
+            .article-body :is(h1, h2, h3) {
+                font-family: var(--font-serif);
+                scroll-margin-top: 6rem;
+            }
+
             .article-body h1 {
                 font-size: 1.875rem;
                 font-weight: 800;
@@ -285,12 +290,17 @@
                 line-height: 1.2;
             }
 
-                .dark .article-body h1 {
+                .dark .article-body :is(h1, h2, h3) {
+                font-family: var(--font-serif);
+                scroll-margin-top: 6rem;
+            }
+
+            .article-body h1 {
                     color: #fafaf9;
                 }
 
             .article-body h2 {
-                font-size: 1.5rem;
+                font-size: clamp(1.55rem, 3vw, 1.875rem);
                 font-weight: 700;
                 margin-top: 2rem;
                 margin-bottom: 0.75rem;
@@ -299,7 +309,7 @@
                 line-height: 1.3;
             }
 
-            .article-body h2:first-of-type {
+            .article-body h2:first-child {
                 margin-top: 0;
             }
 
@@ -309,8 +319,8 @@
                 }
 
             .article-body h3 {
-                font-size: 1.25rem;
-                font-weight: 600;
+                font-size: 1.375rem;
+                font-weight: 700;
                 margin-top: 1.5rem;
                 margin-bottom: 0.5rem;
                 color: #1c1917;
@@ -354,20 +364,20 @@
             }
 
             .article-body figure {
-                margin: 2rem 0;
+                margin: 1.5rem 0;
             }
 
             .article-body figcaption {
-                margin-top: 0.75rem;
-                text-align: center;
-                font-size: 0.75rem;
-                color: #78716c;
+                margin-top: 0.625rem;
+                text-align: start;
+                font-size: 0.875rem;
+                line-height: 1.55;
+                color: #605e58;
             }
 
-
-                .dark .article-body figcaption {
-                    color: #a8a29e;
-                }
+            .dark .article-body figcaption {
+                color: #bcb7af;
+            }
 
             .article-body ul,
             .article-body ol {
@@ -682,23 +692,33 @@
             .article-body .article-table-hint {
                 display: none;
                 align-items: center;
-                justify-content: flex-end;
-                gap: 0.35rem;
-                margin: 0.45rem 0 0;
-                font-size: 0.75rem;
-                color: #78716c;
+                gap: 0.625rem;
+                min-height: 2.75rem;
+                margin-left: auto;
+                font: 600 0.8125rem var(--font-sans);
+                color: #203c53;
+                cursor: pointer;
             }
 
             .dark .article-body .article-table-hint {
-                color: #a8a29e;
+                color: #e2c991;
             }
 
-            .article-body .article-table-block.is-scrollable .article-table-hint {
+            .article-body .is-scrollable > .article-table-hint {
                 display: flex;
             }
 
-            .article-body .article-table-block.is-scrolled-end .article-table-hint {
-                opacity: 0.45;
+            .article-body .article-table-hint::after {
+                content: '\2192';
+                font-size: 1.25rem;
+            }
+
+            .article-body .is-scrolled-end > .article-table-hint::after {
+                transform: rotate(180deg);
+            }
+
+            .article-body .article-table-wrap:focus-visible {
+                outline-offset: -3px;
             }
 
             @media (max-width: 640px) {
@@ -739,7 +759,7 @@
             }
         </style>
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         <div class="reading-progress"></div>
 
         @if ($isPreview ?? false)
@@ -772,21 +792,17 @@
 
         <main id="main">
             {{-- Hero --}}
-            <section class="relative overflow-hidden">
+            <section class="relative overflow-hidden bg-[#191a17] text-white">
                 <div class="absolute inset-0">
                     @if ($artikel->gambar)
                         <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="100vw" @endif alt="{{ $artikel->cover_alt ?: $artikel->judul }}" width="1600" height="900" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async">
-                    @else
-                        <img src="{{ asset('placeholder.svg') }}" alt="{{ $artikel->judul }}" width="1600" height="900" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async">
                     @endif
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f0e] via-[#0f0f0e]/70 to-[#0f0f0e]/40"></div>
-                    <div class="absolute inset-0 bg-gradient-to-r from-[#0f0f0e]/80 via-[#0f0f0e]/40 to-transparent"></div>
+                    <div class="absolute inset-0 bg-linear-to-b from-black/60 via-black/65 to-black/80 lg:bg-linear-to-r lg:from-black/85 lg:via-black/65 lg:to-black/10"></div>
                 </div>
 
-                <div class="relative mx-auto max-w-[1400px] px-5 pt-6 pb-16 sm:px-8 sm:pt-8 sm:pb-24">
-                    {{-- Breadcrumb: menyatu dengan hero overlay, bukan strip terpisah --}}
+                <div class="relative mx-auto max-w-[1160px] px-5 py-7 sm:px-8 sm:py-12">
                     <nav aria-label="Breadcrumb">
-                        <ol class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium tracking-wide text-white/60">
+                        <ol class="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-white/90">
                             <li>
                                 <a href="/" class="transition hover:text-white">Beranda</a>
                             </li>
@@ -804,47 +820,45 @@
                                     <a href="{{ route('kategori.show', $artikel->kategori) }}" class="transition hover:text-white">{{ $artikel->kategori->nama }}</a>
                                 </li>
                             @endif
-                            <li aria-hidden="true" class="flex items-center text-white/25">
+                            <li aria-hidden="true" class="hidden items-center text-white/50 lg:flex">
                                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                             </li>
-                            <li>
+                            <li class="hidden lg:block">
                                 <a href="{{ $articleUrl }}" class="text-white/90" aria-current="page">{{ $artikel->judul }}</a>
                             </li>
                         </ol>
                     </nav>
 
-                    <div class="mt-8 max-w-2xl sm:mt-10">
-                        <div class="flex items-center gap-2.5 text-xs font-semibold">
-                            <span class="rounded-full bg-white/10 px-3 py-1 text-white backdrop-blur">{{ $artikel->kategori->nama ?? 'Umum' }}</span>
-                            <span class="text-white/25">&middot;</span>
-                            <span class="font-medium text-white/60">{{ ($artikel->published_at ?? $artikel->created_at)->format('d M Y') }}</span>
-                            <span class="text-white/25">&middot;</span>
-                            <span class="font-medium text-white/60">{{ $artikel->reading_time ?? 1 }} menit baca</span>
+                    <div class="mt-5 max-w-2xl sm:mt-8">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-white/90">
+                            <span>{{ ($artikel->published_at ?? $artikel->created_at)->copy()->locale('id')->translatedFormat('d M Y') }}</span>
+                            <span aria-hidden="true">&middot;</span>
+                            <span>{{ $artikel->reading_time ?? 1 }} menit baca</span>
                         </div>
 
-                        <h1 class="mt-5 font-serif text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-5xl">
+                        <h1 class="mt-3 font-serif text-[clamp(1.625rem,7.3vw,2rem)] font-bold leading-[1.16] tracking-tight sm:text-4xl sm:leading-[1.12] lg:text-5xl">
                             {{ $artikel->judul }}
                         </h1>
 
                         @if ($artikel->ringkasan)
-                            <p class="mt-5 max-w-xl text-base leading-relaxed text-white/70">
+                            <p class="mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
                                 {{ $artikel->ringkasan }}
                             </p>
                         @endif
 
-                        <div class="mt-8 flex items-center gap-3.5">
+                        <div class="mt-5 flex items-center gap-3.5">
                             @if ($artikel->author->penulis)
                                 <a href="{{ route('penulis.show', $artikel->author->penulis) }}" class="flex items-center gap-3.5 group">
                                     @if ($artikel->author->penulis->avatar)
                                         <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->penulis->nama }}" width="44" height="44" decoding="async" class="h-11 w-11 rounded-full object-cover ring-1 ring-white/10">
                                     @else
                                         <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-serif text-sm font-bold text-white ring-1 ring-white/10">
-                                            {{ substr($artikel->author->name ?? 'A', 0, 1) }}
+                                            {{ mb_substr($artikel->author->penulis?->nama ?? $artikel->author->name ?? 'A', 0, 1) }}
                                         </div>
                                     @endif
                                     <div class="text-sm">
                                         <p class="font-semibold text-white transition group-hover:text-white">{{ $artikel->author->penulis->nama }}</p>
-                                        <p class="text-xs text-white/60">Penulis</p>
+                                        <p class="text-[13px] text-white/85">Penulis</p>
                                     </div>
                                 </a>
                             @else
@@ -852,12 +866,12 @@
                                     <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->name ?? 'Penulis' }}" width="44" height="44" decoding="async" class="h-11 w-11 rounded-full object-cover ring-1 ring-white/10">
                                 @else
                                     <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-serif text-sm font-bold text-white ring-1 ring-white/10">
-                                        {{ substr($artikel->author->name ?? 'A', 0, 1) }}
+                                        {{ mb_substr($artikel->author->penulis?->nama ?? $artikel->author->name ?? 'A', 0, 1) }}
                                     </div>
                                 @endif
                                 <div class="text-sm">
                                     <p class="font-semibold text-white">{{ $artikel->author->name ?? 'Redaksi' }}</p>
-                                    <p class="text-xs text-white/60">Penulis</p>
+                                    <p class="text-[13px] text-white/85">Penulis</p>
                                 </div>
                             @endif
                         </div>
@@ -866,10 +880,13 @@
             </section>
 
             {{-- Article Content + Sidebar --}}
-            <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
-                <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
+            <div class="mx-auto max-w-[1160px] px-5 sm:px-8">
+                @if ($artikel->gambar && $artikel->cover_caption)
+                    <p class="mt-3 text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ $artikel->cover_caption }}</p>
+                @endif
+                <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
                     {{-- Article Body --}}
-                    <article class="min-w-0 max-w-3xl py-8 sm:py-12">
+                    <article class="mx-auto w-full min-w-0 max-w-[42rem] py-6 sm:py-10 lg:mx-0">
                         {{-- Mobile Table of Contents --}}
                         <div id="toc-mobile-wrapper" class="mb-8 hidden rounded-2xl border border-stone-200/70 bg-stone-100/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.03] lg:hidden">
                             <button type="button" id="toc-mobile-toggle" class="flex w-full items-center justify-between text-left" aria-expanded="false" aria-controls="toc-mobile">
@@ -893,6 +910,11 @@
                             }, $artikel->konten);
 
                             $articleContent = \App\Services\InternalLinker::link($articleContent, $artikel);
+                            $articleContent = preg_replace(
+                                '~</figure>\s*<p>\s*(?:<br\s*/?>)?\s*</p>~i',
+                                '</figure>',
+                                $articleContent
+                            ) ?? $articleContent;
 
                             $articleContent = preg_replace_callback('/<img\b([^>]*)>/i', function ($match) {
                                 $attrs = $match[1];
@@ -935,7 +957,7 @@
                                 $articleContent
                             ) ?? $articleContent;
                         @endphp
-                        <div class="article-body text-[17px] leading-[1.8] text-stone-600 dark:text-stone-300">
+                        <div class="article-body text-[17px] leading-[1.8] text-[#393a36] sm:text-lg sm:leading-[1.8] dark:text-stone-200">
                             {!! $articleContent !!}
                         </div>
 
@@ -1003,7 +1025,7 @@
                                             <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->penulis->nama }}" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 flex-shrink-0 rounded-full object-cover">
                                         @else
                                             <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-stone-100 font-serif text-lg font-bold text-stone-500 dark:bg-white/[0.05] dark:text-stone-400">
-                                                {{ substr($artikel->author->name ?? 'A', 0, 1) }}
+                                                {{ mb_substr($artikel->author->penulis?->nama ?? $artikel->author->name ?? 'A', 0, 1) }}
                                             </div>
                                         @endif
                                     </a>
@@ -1012,7 +1034,7 @@
                                         <img src="{{ asset('storage/' . $artikel->author->penulis->avatar) }}" alt="{{ $artikel->author->name ?? 'Penulis' }}" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 flex-shrink-0 rounded-full object-cover">
                                     @else
                                         <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-stone-100 font-serif text-lg font-bold text-stone-500 dark:bg-white/[0.05] dark:text-stone-400">
-                                            {{ substr($artikel->author->name ?? 'A', 0, 1) }}
+                                            {{ mb_substr($artikel->author->penulis?->nama ?? $artikel->author->name ?? 'A', 0, 1) }}
                                         </div>
                                     @endif
                                 @endif
@@ -1187,10 +1209,10 @@
                     </article>
 
                     {{-- Sidebar --}}
-                    <aside class="hidden lg:block">
+                    <aside class="hidden pt-10 lg:block">
                         <div class="sticky {{ ($isPreview ?? false) ? 'top-36' : 'top-24' }} space-y-8">
                             {{-- Table of Contents --}}
-                            <div class="rounded-2xl border border-stone-200/60 bg-white p-5 dark:border-white/[0.06] dark:bg-[#171716]" id="toc-wrapper">
+                            <div class="border-t-2 border-ink pt-4 dark:border-stone-300" id="toc-wrapper">
                                 <button type="button" id="toc-toggle" class="flex w-full items-center justify-between text-left" aria-expanded="true" aria-controls="toc">
                                     <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Daftar Isi</span>
                                     <svg id="toc-chevron" class="h-3.5 w-3.5 rotate-180 text-stone-400 transition-transform duration-200 dark:text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -1246,10 +1268,10 @@
                                         @endif
                                     </div>
                                     <div class="p-5">
-                                        <div class="flex items-center gap-2 text-xs font-semibold">
+                                        <div class="flex flex-wrap items-center gap-2 text-[13px] font-medium">
                                             <span class="text-[#1e3a5f] dark:text-stone-400">{{ $related->kategori->nama ?? 'Umum' }}</span>
                                             <span class="text-stone-300 dark:text-stone-600">&middot;</span>
-                                            <span class="text-stone-500 dark:text-stone-400">{{ $related->created_at->format('d M Y') }}</span>
+                                            <span class="text-stone-500 dark:text-stone-400">{{ $related->created_at->copy()->locale('id')->translatedFormat('d M Y') }}</span>
                                         </div>
                                         <h3 class="mt-3 font-serif text-base font-bold leading-snug group-hover:text-[#1e3a5f] dark:group-hover:text-white">
                                             {{ $related->judul }}
@@ -1553,23 +1575,31 @@
                         }
                     }
 
-                    if (!block.querySelector('.article-table-hint')) {
-                        const hint = document.createElement('div');
-                        hint.className = 'article-table-hint';
-                        hint.setAttribute('aria-hidden', 'true');
-                        hint.innerHTML = '<span>Geser tabel untuk melihat selengkapnya</span><span aria-hidden="true">&rarr;</span>';
-                        block.appendChild(hint);
-                    }
+                    const hint = document.createElement('button');
+                    hint.type = 'button';
+                    hint.className = 'article-table-hint';
+                    hint.addEventListener('click', () => {
+                        const left = block.classList.contains('is-scrolled-end')
+                            ? 0
+                            : wrap.scrollLeft + wrap.clientWidth * 0.8;
+                        wrap.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+                    });
+                    block.prepend(hint);
 
                     const updateScrollState = () => {
                         const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
                         const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
                         block.classList.toggle('is-scrollable', scrollable);
-                        block.classList.toggle('is-scrolled-end', !scrollable || atEnd);
+                        block.classList.toggle('is-scrolled-end', atEnd);
+                        wrap.tabIndex = scrollable ? 0 : -1;
+                        const label = atEnd ? 'Kembali ke awal tabel' : 'Geser untuk melihat kolom lain';
+                        if (hint.textContent !== label) hint.textContent = label;
                     };
 
                     wrap.addEventListener('scroll', updateScrollState, { passive: true });
-                    window.addEventListener('resize', updateScrollState, { passive: true });
+                    const observer = new ResizeObserver(updateScrollState);
+                    observer.observe(wrap);
+                    observer.observe(table);
                     updateScrollState();
                 });
             }

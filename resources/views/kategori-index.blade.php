@@ -37,7 +37,7 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         @include('partials.site-header', ['active' => 'kategori'])
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
@@ -56,7 +56,7 @@
                     </ol>
                 </nav>
 
-                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">Eksplorasi Tematik</p>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">Eksplorasi Tematik</p>
                 <h1 class="mt-3 font-serif text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">Kategori Sejarah</h1>
                 <p class="mt-4 max-w-2xl text-base leading-relaxed text-stone-500 dark:text-stone-400">
                     Jelajahi seluruh arsip sejarah berdasarkan topik dan rumpun bahasan terkurasi.
@@ -65,15 +65,15 @@
 
             @if ($kategoris->isEmpty())
                 <div class="rounded-2xl border border-dashed border-stone-200 bg-white p-12 text-center dark:border-white/[0.06] dark:bg-[#171716]">
-                    <p class="text-sm text-stone-400 dark:text-stone-500">Belum ada kategori yang dipublikasikan.</p>
+                    <p class="text-sm text-stone-500 dark:text-stone-400">Belum ada kategori yang dipublikasikan.</p>
                 </div>
             @else
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($kategoris as $kategori)
-                        <div class="group flex flex-col justify-between rounded-2xl border border-stone-200/70 bg-white p-6 transition hover:border-stone-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:border-white/[0.06] dark:bg-[#171716] dark:hover:border-white/10">
+                        <div class="group flex flex-col justify-between border-t-2 border-ink py-5 dark:border-stone-300">
                             <div>
                                 <div class="flex items-start justify-between gap-3">
-                                    <h2 class="font-serif text-xl font-bold tracking-tight text-stone-900 transition group-hover:text-[#1e3a5f] dark:text-white dark:group-hover:text-stone-200">
+                                    <h2 class="font-serif text-2xl font-bold tracking-tight text-stone-900 transition group-hover:text-[#1e3a5f] dark:text-white dark:group-hover:text-stone-200">
                                         <a href="{{ route('kategori.show', $kategori) }}">{{ $kategori->nama }}</a>
                                     </h2>
                                     <span class="shrink-0 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-600 dark:bg-white/10 dark:text-stone-300">
@@ -82,18 +82,18 @@
                                 </div>
 
                                 @if ($kategori->deskripsi)
-                                    <p class="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                                    <p class="mt-3 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
                                         {{ Str::limit($kategori->deskripsi, 120) }}
                                     </p>
                                 @endif
 
                                 @if ($kategori->artikel->isNotEmpty())
                                     <div class="mt-5 border-t border-stone-100 pt-4 dark:border-white/[0.04]">
-                                        <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">Artikel Terbaru</p>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Artikel Terbaru</p>
                                         <ul class="mt-2.5 space-y-2">
                                             @foreach ($kategori->artikel as $art)
                                                 <li>
-                                                    <a href="{{ route('artikel.show', $art) }}" class="line-clamp-1 font-serif text-xs font-medium text-stone-700 transition hover:text-[#1e3a5f] dark:text-stone-300 dark:hover:text-white">
+                                                    <a href="{{ route('artikel.show', $art) }}" class="block font-serif text-lg font-bold leading-snug text-stone-700 transition hover:text-[#1e3a5f] dark:text-stone-300 dark:hover:text-white">
                                                         {{ $art->judul }}
                                                     </a>
                                                 </li>

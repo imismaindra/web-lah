@@ -44,7 +44,7 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         @include('partials.site-header')
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
@@ -69,7 +69,7 @@
                         </li>
                     </ol>
                 </nav>
-                <p class="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">Era &middot; {{ $era->periode }}</p>
+                <p class="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">Era &middot; {{ $era->periode }}</p>
                 <h1 class="mt-3 font-serif text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">{{ $era->nama }}</h1>
                 @if ($era->deskripsi)
                     <p class="mt-4 max-w-2xl text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ Str::limit(strip_tags($era->deskripsi), 200) }}</p>
@@ -83,28 +83,9 @@
                     <p class="mt-3 text-sm text-stone-500 dark:text-stone-400">Belum ada artikel pada era ini.</p>
                 </div>
             @else
-                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($artikels as $artikel)
-                        <a href="{{ route('artikel.show', $artikel) }}" class="group overflow-hidden rounded-2xl border border-stone-200/60 bg-white dark:border-white/[0.06] dark:bg-[#171716]">
-                            <div class="relative overflow-hidden bg-stone-100 dark:bg-stone-800/50">
-                                @if ($artikel->gambar)
-                                    <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="(max-width: 768px) 100vw, 33vw" @endif alt="{{ $artikel->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
-                                @else
-                                    <img src="{{ asset('placeholder.svg') }}" alt="{{ $artikel->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
-                                @endif
-                            </div>
-                            <div class="p-5">
-                                <div class="flex items-center gap-2 text-xs font-semibold">
-                                    <span class="text-stone-500 dark:text-stone-400">{{ $artikel->created_at->format('d M Y') }}</span>
-                                </div>
-                                <h3 class="mt-3 font-serif text-base font-bold leading-snug group-hover:text-[#1e3a5f] dark:group-hover:text-white">
-                                    {{ $artikel->judul }}
-                                </h3>
-                                <p class="mt-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
-                                    {{ $artikel->ringkasan ?? Str::limit(strip_tags($artikel->konten), 120) }}
-                                </p>
-                            </div>
-                        </a>
+                        @include('partials.article-preview', ['showDetails' => false])
                     @endforeach
                 </div>
 

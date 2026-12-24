@@ -16,8 +16,11 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Source Serif 4', Georgia, serif;
+    --color-paper: #f8f7f3;
+    --color-ink: #21211e;
+    --color-brass: #987334;
+    --color-stone-500: #686861;
 }
 
 html,
@@ -56,10 +59,46 @@ body {
 }
 
 :focus-visible {
-    outline: 2px solid #1e3a5f;
+    outline: 2px solid #203c53;
     outline-offset: 2px;
 }
 
 .dark :focus-visible {
     outline-color: #a8a29e;
+}
+
+@layer base {
+    .dark {
+        color-scheme: dark;
+    }
+
+    main :is(h1, h2, h3) {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    main p {
+        text-wrap: pretty;
+    }
+}
+
+@layer components {
+    .archive-filters {
+        @apply grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-wrap lg:items-center;
+    }
+
+    .archive-filters select {
+        @apply min-h-11 w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 text-sm text-stone-700 lg:w-auto lg:max-w-64 lg:px-3 dark:border-white/20 dark:bg-[#171716] dark:text-stone-200;
+    }
+
+    .archive-filters a {
+        @apply inline-flex min-h-11 items-center justify-center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main *, header * {
+        transition-duration: 0s !important;
+        scroll-behavior: auto !important;
+    }
 }

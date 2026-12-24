@@ -49,7 +49,7 @@
             }
         </style>
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         @include('partials.site-header', ['active' => 'tentang'])
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">

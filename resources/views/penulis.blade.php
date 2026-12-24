@@ -61,7 +61,7 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         @include('partials.site-header')
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
@@ -128,10 +128,10 @@
                                 @endif
                             </div>
                             <div class="p-5">
-                                <div class="flex items-center gap-2 text-xs font-semibold">
+                                <div class="flex flex-wrap items-center gap-2 text-[13px] font-medium">
                                     <span class="text-[#1e3a5f] dark:text-stone-400">{{ $artikel->kategori->nama ?? 'Umum' }}</span>
                                     <span class="text-stone-300 dark:text-stone-600">&middot;</span>
-                                    <span class="text-stone-400 dark:text-stone-500">{{ $artikel->created_at->format('d M Y') }}</span>
+                                    <span class="text-stone-500 dark:text-stone-400">{{ $artikel->created_at->copy()->locale('id')->translatedFormat('d M Y') }}</span>
                                 </div>
                                 <h3 class="mt-3 font-serif text-base font-bold leading-snug group-hover:text-[#1e3a5f] dark:group-hover:text-white">
                                     {{ $artikel->judul }}

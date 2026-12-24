@@ -38,44 +38,40 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-[#faf9f7] dark:bg-[#0f0f0e] text-[#171717] dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
         @include('partials.site-header', ['active' => 'artikel'])
 
         <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
             {{-- Hero --}}
-            <section class="pt-12 pb-8 sm:pt-16">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">Artikel</p>
+            <section class="pt-6 pb-6 sm:pt-10">
                 <h1 class="mt-3 font-serif text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">Semua Artikel</h1>
-                <p class="mt-4 max-w-xl text-base leading-relaxed text-stone-500 dark:text-stone-400">
-                    Peristiwa, tokoh, dan peradaban masa lalu disusun ringkas, akurat, dan mudah dipahami.
-                </p>
             </section>
 
             {{-- Filter --}}
-            <form method="GET" action="{{ route('artikel.index') }}" class="flex flex-wrap gap-3">
+            <form method="GET" action="{{ route('artikel.index') }}" class="archive-filters">
                 <label class="sr-only" for="f-kategori">Kategori</label>
-                <select id="f-kategori" name="kategori" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                <select id="f-kategori" name="kategori" onchange="this.form.submit()">
                     <option value="">Semua Kategori</option>
                     @foreach ($kategoris as $k)
                         <option value="{{ $k->slug }}" @selected($kategoriId === $k->id)>{{ $k->nama }}</option>
                     @endforeach
                 </select>
                 <label class="sr-only" for="f-era">Era</label>
-                <select id="f-era" name="era" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                <select id="f-era" name="era" onchange="this.form.submit()">
                     <option value="">Semua Era</option>
                     @foreach ($eras as $e)
                         <option value="{{ $e->slug }}" @selected($eraId === $e->id)>{{ $e->nama }}</option>
                     @endforeach
                 </select>
                 <label class="sr-only" for="f-topik">Topik</label>
-                <select id="f-topik" name="topik" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                <select id="f-topik" name="topik" onchange="this.form.submit()">
                     <option value="">Semua Topik</option>
                     @foreach ($topiks as $t)
                         <option value="{{ $t->slug }}" @selected($topikId === $t->id)>{{ $t->nama }}</option>
                     @endforeach
                 </select>
                 <label class="sr-only" for="f-urut">Urutan</label>
-                <select id="f-urut" name="urut" onchange="this.form.submit()" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 dark:border-white/10 dark:bg-[#171716] dark:text-stone-300">
+                <select id="f-urut" name="urut" onchange="this.form.submit()">
                     <option value="" @selected(blank(request('urut')))>Terbaru</option>
                     <option value="populer" @selected(request('urut') === 'populer')>Populer</option>
                 </select>
@@ -141,34 +137,9 @@
                     @endif
                 </div>
             @else
-                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($artikels as $artikel)
-                        <a href="{{ route('artikel.show', $artikel) }}" class="group overflow-hidden rounded-2xl border border-stone-200/60 bg-white dark:border-white/[0.06] dark:bg-[#171716]">
-                            <div class="relative overflow-hidden bg-stone-100 dark:bg-stone-800/50">
-                                @if ($artikel->gambar)
-                                    <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="(max-width: 768px) 100vw, 33vw" @endif alt="{{ $artikel->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
-                                @else
-                                    <img src="{{ asset('placeholder.svg') }}" alt="{{ $artikel->judul }}" width="400" height="176" class="h-44 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async">
-                                @endif
-                            </div>
-                            <div class="p-5">
-                                <div class="flex items-center gap-2 text-xs font-semibold">
-                                    <span class="text-stone-500 dark:text-stone-400">{{ ($artikel->published_at ?? $artikel->created_at)->translatedFormat('d M Y') }}</span>
-                                    <span class="text-stone-300 dark:text-stone-600">&middot;</span>
-                                    <span class="text-stone-500 dark:text-stone-400">{{ $artikel->reading_time ?? 1 }} mnt</span>
-                                    @if ($artikel->kategori)
-                                        <span class="text-stone-300 dark:text-stone-600">&middot;</span>
-                                        <span class="text-[#1e3a5f] dark:text-stone-400">{{ $artikel->kategori->nama }}</span>
-                                    @endif
-                                </div>
-                                <h3 class="mt-3 font-serif text-base font-bold leading-snug group-hover:text-[#1e3a5f] dark:group-hover:text-white">
-                                    {{ $artikel->judul }}
-                                </h3>
-                                <p class="mt-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
-                                    {{ $artikel->ringkasan ?? Str::limit(strip_tags($artikel->konten), 120) }}
-                                </p>
-                            </div>
-                        </a>
+                        @include('partials.article-preview', ['showDetails' => true])
                     @endforeach
                 </div>
 

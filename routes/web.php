@@ -39,58 +39,54 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $data = PublicCache::remember('home.data', 600, function () {
-        $featuredArtikel = Artikel::with('kategori')
-            ->published()
-            ->latest('published_at')
-            ->first();
+    $featuredArtikel = Artikel::with('kategori')
+        ->published()
+        ->latest('published_at')
+        ->first();
 
-        $latestArtikels = Artikel::with('kategori')
-            ->published()
-            ->latest('published_at')
-            ->skip(1)
-            ->take(6)
-            ->get();
+    $latestArtikels = Artikel::with('kategori')
+        ->published()
+        ->latest('published_at')
+        ->skip(1)
+        ->take(6)
+        ->get();
 
-        $kategoris = Kategori::withCount(['artikel' => function ($q) {
-            $q->published();
-        }])->whereHas('artikel', fn ($q) => $q->published())->orderByDesc('artikel_count')->get();
+    $kategoris = Kategori::withCount(['artikel' => function ($q) {
+        $q->published();
+    }])->whereHas('artikel', fn ($q) => $q->published())->orderByDesc('artikel_count')->get();
 
-        $popularArtikels = Artikel::published()
-            ->orderByDesc('views')
-            ->take(5)
-            ->get();
+    $popularArtikels = Artikel::published()
+        ->orderByDesc('views')
+        ->take(5)
+        ->get();
 
-        $eras = Era::withCount(['artikel' => function ($q) {
-            $q->published();
-        }])->whereHas('artikel', fn ($q) => $q->published())->orderBy('urutan')->get();
+    $eras = Era::withCount(['artikel' => function ($q) {
+        $q->published();
+    }])->whereHas('artikel', fn ($q) => $q->published())->orderBy('urutan')->get();
 
-        $topiks = Topik::query()
-            ->whereHas('artikel', fn ($q) => $q->published())
-            ->withCount(['artikel' => fn ($q) => $q->published()])
-            ->orderBy('urutan')
-            ->get();
+    $topiks = Topik::query()
+        ->whereHas('artikel', fn ($q) => $q->published())
+        ->withCount(['artikel' => fn ($q) => $q->published()])
+        ->orderBy('urutan')
+        ->get();
 
-        $kategoriSorotan = Kategori::withCount(['artikel' => fn ($q) => $q->published()])
-            ->whereHas('artikel', fn ($q) => $q->published())
-            ->orderByDesc('artikel_count')->take(3)->get()
-            ->load(['artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori')]);
+    $kategoriSorotan = Kategori::withCount(['artikel' => fn ($q) => $q->published()])
+        ->whereHas('artikel', fn ($q) => $q->published())
+        ->orderByDesc('artikel_count')->take(3)->get()
+        ->load(['artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori')]);
 
-        $totalArtikels = Artikel::published()->count();
+    $totalArtikels = (int) PublicCache::remember('home.total_artikels', 600, fn () => Artikel::published()->count());
 
-        return compact(
-            'featuredArtikel',
-            'latestArtikels',
-            'kategoris',
-            'popularArtikels',
-            'eras',
-            'topiks',
-            'kategoriSorotan',
-            'totalArtikels',
-        );
-    });
-
-    return view('welcome', $data);
+    return view('welcome', compact(
+        'featuredArtikel',
+        'latestArtikels',
+        'kategoris',
+        'popularArtikels',
+        'eras',
+        'topiks',
+        'kategoriSorotan',
+        'totalArtikels',
+    ));
 });
 
 Route::get('/tentang', function () {
@@ -303,18 +299,16 @@ Route::get('/feed', function () {
 Route::get('/llms.txt', LlmsTxtController::class)->name('llms');
 
 Route::get('/kategori', function () {
-    $kategoris = PublicCache::remember('kategori.index', 600, function () {
-        $publishedArticles = fn ($query) => $query->published();
+    $publishedArticles = fn ($query) => $query->published();
 
-        return Kategori::query()
-            ->withCount(['artikel' => $publishedArticles])
-            ->whereHas('artikel', $publishedArticles)
-            ->orderByDesc('artikel_count')
-            ->get()
-            ->load([
-                'artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori'),
-            ]);
-    });
+    $kategoris = Kategori::query()
+        ->withCount(['artikel' => $publishedArticles])
+        ->whereHas('artikel', $publishedArticles)
+        ->orderByDesc('artikel_count')
+        ->get()
+        ->load([
+            'artikel' => fn ($q) => $q->published()->latest('published_at')->take(3)->with('kategori'),
+        ]);
 
     return view('kategori-index', compact('kategoris'));
 })->name('kategori.index');
@@ -423,12 +417,11 @@ Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
         ->latest()
         ->get();
 
-    $relatedArtikels = PublicCache::remember("artikel.{$artikel->id}.related", 600, function () use ($artikel) {
+    $relatedIds = PublicCache::remember("artikel.{$artikel->id}.related_ids", 600, function () use ($artikel) {
         $relatedTopikIds = $artikel->topiks->modelKeys();
 
-        $related = Artikel::published()
+        $ids = Artikel::published()
             ->where('id', '!=', $artikel->id)
-            ->with('kategori')
             ->withCount([
                 'topiks as matching_topiks_count' => fn ($query) => $query->whereIn('topiks.id', $relatedTopikIds),
             ])
@@ -443,21 +436,31 @@ Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
             ->orderByDesc('matching_topiks_count')
             ->latest('published_at')
             ->take(3)
-            ->get();
+            ->pluck('id')
+            ->all();
 
-        if ($related->count() < 3) {
-            $fallbackArtikels = Artikel::published()
-                ->whereNotIn('id', $related->pluck('id')->push($artikel->id))
-                ->with('kategori')
+        if (count($ids) < 3) {
+            $fallbackIds = Artikel::published()
+                ->whereNotIn('id', array_merge($ids, [$artikel->id]))
                 ->latest('published_at')
-                ->take(3 - $related->count())
-                ->get();
+                ->take(3 - count($ids))
+                ->pluck('id')
+                ->all();
 
-            $related = $related->concat($fallbackArtikels);
+            $ids = array_merge($ids, $fallbackIds);
         }
 
-        return $related;
+        return array_values(array_map('intval', $ids));
     });
+
+    $relatedById = $relatedIds === []
+        ? collect()
+        : Artikel::published()->whereIn('id', $relatedIds)->with('kategori')->get()->keyBy('id');
+
+    $relatedArtikels = collect($relatedIds)
+        ->map(fn (int $id) => $relatedById->get($id))
+        ->filter()
+        ->values();
 
     return view('artikel', compact(
         'artikel',

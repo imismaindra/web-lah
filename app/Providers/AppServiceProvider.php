@@ -30,16 +30,28 @@ class AppServiceProvider extends ServiceProvider
                         ->withCount(['artikel' => fn ($q) => $q->published()])
                         ->orderByDesc('artikel_count')
                         ->take(5)
-                        ->get();
+                        ->get()
+                        ->map(fn (Kategori $kategori) => [
+                            'nama' => $kategori->nama,
+                            'url' => route('kategori.show', $kategori),
+                            'artikel_count' => (int) $kategori->artikel_count,
+                        ])
+                        ->all();
 
                     $footerEras = Era::whereHas('artikel', fn ($q) => $q->published())
                         ->orderBy('urutan')
                         ->take(5)
-                        ->get();
+                        ->get()
+                        ->map(fn (Era $era) => [
+                            'nama' => $era->nama,
+                            'url' => route('era.show', $era),
+                            'periode' => $era->periode,
+                        ])
+                        ->all();
 
                     return compact('footerKategoris', 'footerEras');
                 });
-            }, ['footerKategoris' => collect(), 'footerEras' => collect()], false);
+            }, ['footerKategoris' => [], 'footerEras' => []], false);
 
             $view->with($footerData);
         });

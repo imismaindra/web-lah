@@ -8,6 +8,7 @@ use App\Models\Penulis;
 use App\Models\Topik;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class AhrefsAuditOptimizationTest extends TestCase
@@ -109,5 +110,49 @@ class AhrefsAuditOptimizationTest extends TestCase
 
         $secondResponse->assertOk()
             ->assertSee('Judul Baru Setelah Invalidasi');
+    }
+
+    public function test_serialized_cache_store_handles_repeated_requests_without_incomplete_class_errors(): void
+    {
+        config([
+            'cache.default' => 'file',
+            'cache.serializable_classes' => false,
+        ]);
+        Cache::store('file')->clear();
+
+        $kategori = Kategori::create([
+            'nama' => 'Peradaban Kuno',
+            'slug' => 'peradaban-kuno',
+            'deskripsi' => 'Kumpulan artikel peradaban kuno dunia.',
+        ]);
+
+        $author = User::factory()->create();
+        $artikel = Artikel::create([
+            'kategori_id' => $kategori->id,
+            'user_id' => $author->id,
+            'judul' => 'Artikel Uji Serialisasi Cache',
+            'konten' => '<p>Konten artikel uji serialisasi cache produksi.</p>',
+            'status' => 'published',
+            'published_at' => now()->subDay(),
+        ]);
+
+        $urls = [
+            '/',
+            route('tentang'),
+            route('kategori.index'),
+            route('kategori.show', $kategori),
+            route('artikel.show', $artikel),
+            route('sitemap'),
+            route('feed'),
+            route('llms'),
+        ];
+
+        // First pass populates serialized file cache; second pass reads & unserializes with allowed_classes=false.
+        foreach ([1, 2] as $pass) {
+            foreach ($urls as $url) {
+                $this->get($url)->assertOk();
+                $this->withHeader('User-Agent', 'AhrefsBot/7.0')->get($url)->assertOk();
+            }
+        }
     }
 }

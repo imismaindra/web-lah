@@ -48,9 +48,9 @@
                 <ul class="mt-4 space-y-2.5 text-xs font-medium">
                     @forelse ($footerKategoris ?? [] as $fKat)
                         <li>
-                            <a href="{{ route('kategori.show', $fKat) }}" class="flex items-center justify-between text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
-                                <span class="truncate">{{ $fKat->nama }}</span>
-                                <span class="font-mono text-[10px] text-stone-400 dark:text-stone-500">{{ $fKat->artikel_count }}</span>
+                            <a href="{{ $fKat['url'] }}" class="flex items-center justify-between text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
+                                <span class="truncate">{{ $fKat['nama'] }}</span>
+                                <span class="font-mono text-[10px] text-stone-400 dark:text-stone-500">{{ $fKat['artikel_count'] }}</span>
                             </a>
                         </li>
                     @empty
@@ -70,9 +70,9 @@
                 <ul class="mt-4 space-y-2.5 text-xs font-medium">
                     @forelse ($footerEras ?? [] as $fEra)
                         <li>
-                            <a href="{{ route('era.show', $fEra) }}" class="flex items-center justify-between text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
-                                <span class="truncate">{{ $fEra->nama }}</span>
-                                <span class="text-[10px] text-stone-400 dark:text-stone-500">{{ $fEra->periode }}</span>
+                            <a href="{{ $fEra['url'] }}" class="flex items-center justify-between text-stone-600 transition hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
+                                <span class="truncate">{{ $fEra['nama'] }}</span>
+                                <span class="text-[10px] text-stone-400 dark:text-stone-500">{{ $fEra['periode'] }}</span>
                             </a>
                         </li>
                     @empty

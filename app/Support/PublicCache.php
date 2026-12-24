@@ -9,6 +9,8 @@ class PublicCache
 {
     private const VERSION_KEY = 'public_cache_version';
 
+    private static bool $bumpedInRequest = false;
+
     public static function version(): int
     {
         return (int) Cache::get(self::VERSION_KEY, 1);
@@ -16,7 +18,18 @@ class PublicCache
 
     public static function bump(): void
     {
+        self::$bumpedInRequest = true;
         Cache::forever(self::VERSION_KEY, self::version() + 1);
+    }
+
+    public static function wasBumped(): bool
+    {
+        return self::$bumpedInRequest;
+    }
+
+    public static function resetRequestState(): void
+    {
+        self::$bumpedInRequest = false;
     }
 
     public static function key(string $suffix): string

@@ -101,6 +101,8 @@ class AhrefsAuditOptimizationTest extends TestCase
         $firstResponse->assertOk()
             ->assertSee('Judul Awal Cache Bot');
         $this->assertStringContainsString('public', (string) $firstResponse->headers->get('Cache-Control'));
+        $this->assertSame('public, max-age=3600', $firstResponse->headers->get('X-LiteSpeed-Cache-Control'));
+        $this->assertSame('public', $firstResponse->headers->get('X-LiteSpeed-Tag'));
         $this->assertEmpty($firstResponse->headers->getCookies());
 
         $artikel->update(['judul' => 'Judul Baru Setelah Invalidasi']);

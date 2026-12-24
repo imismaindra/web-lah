@@ -11,12 +11,21 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CachePublicResponse
 {
-    private const TTL_SECONDS = 600;
+    private const TTL_SECONDS = 3600;
 
     public function handle(Request $request, Closure $next): Response
     {
+        PublicCache::resetRequestState();
+
         if (! $this->isCacheableRequest($request)) {
-            return $next($request);
+            /** @var Response $response */
+            $response = $next($request);
+
+            if (PublicCache::wasBumped()) {
+                $response->headers->set('X-LiteSpeed-Purge', 'tag=public');
+            }
+
+            return $response;
         }
 
         $cacheKey = PublicCache::key('http:'.sha1($request->getSchemeAndHttpHost().$request->getRequestUri()));
@@ -121,6 +130,8 @@ class CachePublicResponse
     private function applyPublicCacheHeaders(Response $response): void
     {
         $response->headers->remove('Set-Cookie');
-        $response->headers->set('Cache-Control', 'public, max-age=300, s-maxage=600, stale-while-revalidate=60');
+        $response->headers->set('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=60');
+        $response->headers->set('X-LiteSpeed-Cache-Control', 'public, max-age=3600');
+        $response->headers->set('X-LiteSpeed-Tag', 'public');
     }
 }

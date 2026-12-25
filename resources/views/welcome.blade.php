@@ -98,7 +98,7 @@
                                 <li class="py-8 text-center text-sm text-stone-400 dark:text-stone-500">Belum ada data</li>
                             @endforelse
                         </ol>
-                        <a href="{{ route('artikel.index') }} class="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#1e3a5f] transition hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">
+                        <a href="{{ route('artikel.index') }}" class="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#1e3a5f] transition hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">
                             Semua artikel
                             <span class="transition-transform duration-300 group-hover:translate-x-0.5">&rarr;</span>
                         </a>

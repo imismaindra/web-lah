@@ -29,7 +29,7 @@ class CachePublicResponse
             return $response;
         }
 
-        $cacheKey = PublicCache::key('http:v2:'.sha1($request->getSchemeAndHttpHost().$request->getRequestUri()));
+        $cacheKey = PublicCache::key('http:v3:'.sha1($request->getSchemeAndHttpHost().$request->getRequestUri()));
         $cached = Cache::get($cacheKey);
 
         if (is_array($cached) && isset($cached['body'])) {
@@ -49,6 +49,7 @@ class CachePublicResponse
             'x_robots_tag' => $response->headers->get('X-Robots-Tag'),
             'link' => $response->headers->all('Link'),
             'vary' => $response->getVary(),
+            'cdn_cache_control' => $response->headers->get('CDN-Cache-Control'),
         ];
 
         Cache::put($cacheKey, $payload, self::TTL_SECONDS);
@@ -114,7 +115,7 @@ class CachePublicResponse
     }
 
     /**
-     * @param  array{body: string, content_type: string, x_robots_tag: ?string, link: list<string>, vary: list<string>}  $cached
+     * @param  array{body: string, content_type: string, x_robots_tag: ?string, link: list<string>, vary: list<string>, cdn_cache_control: ?string}  $cached
      */
     private function buildCachedResponse(array $cached, bool $isHead): Response
     {
@@ -127,6 +128,9 @@ class CachePublicResponse
 
         if ($cached['link'] !== []) {
             $response->headers->set('Link', $cached['link']);
+        }
+        if ($cached['cdn_cache_control'] !== null) {
+            $response->headers->set('CDN-Cache-Control', $cached['cdn_cache_control']);
         }
         $response->setVary($cached['vary']);
 

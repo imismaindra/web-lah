@@ -8,7 +8,7 @@
     RewriteCond %{QUERY_STRING} !^format=markdown$
     RewriteCond %{HTTP_USER_AGENT} (bot|crawl|spider|ahrefs|semrush|google|bing|yandex|baidu|duckduck|chatgpt-user|claude-user|claude-web|anthropic-ai|perplexity-user|meta-externalagent|meta-externalfetcher|cohere-ai|lighthouse) [NC]
     RewriteCond %{HTTP_COOKIE} !look-at-history-session [NC]
-    RewriteRule .* - [E=Cache-Control:vary=bot]
+    RewriteRule .* - [E=Cache-Control:vary=bot-v2]
     RewriteCond %{HTTP_USER_AGENT} !(bot|crawl|spider|ahrefs|semrush|google|bing|yandex|baidu|duckduck|chatgpt-user|claude-user|claude-web|anthropic-ai|perplexity-user|meta-externalagent|meta-externalfetcher|cohere-ai|lighthouse) [NC]
     RewriteRule .* - [E=Cache-Control:no-cache]
 </IfModule>

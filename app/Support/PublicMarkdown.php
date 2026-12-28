@@ -31,6 +31,7 @@ class PublicMarkdown
     public static function advertise(Response $response, string $url): Response
     {
         $response->setVary('Accept', false);
+        $response->headers->set('CDN-Cache-Control', 'no-store');
         $response->headers->set('Link', [
             '<'.route('llms').'>; rel="describedby"; type="text/plain"',
             '<'.$url.'?format=markdown>; rel="alternate"; type="text/markdown"',

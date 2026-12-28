@@ -16,7 +16,7 @@ class PublicMarkdownTest extends TestCase
     {
         $bot = ['User-Agent' => 'OAI-SearchBot'];
         $html = $this->get('/', $bot);
-        $html->assertOk()->assertHeader('Vary', 'Accept')->assertSee('FAQPage');
+        $html->assertOk()->assertHeader('Vary', 'Accept')->assertHeader('CDN-Cache-Control', 'no-store')->assertSee('FAQPage');
         $this->assertSame([
             '<'.route('llms').'>; rel="describedby"; type="text/plain"',
             '<'.url('/').'?format=markdown>; rel="alternate"; type="text/markdown"',
@@ -30,7 +30,7 @@ class PublicMarkdownTest extends TestCase
             ->assertSee('Bagaimana cara mencari artikel berdasarkan periode sejarah?');
 
         $cached = $this->get('/', $bot + ['Accept' => 'text/html, text/markdown;q=0.5']);
-        $cached->assertOk()->assertHeader('X-LiteSpeed-Tag', 'public');
+        $cached->assertOk()->assertHeader('X-LiteSpeed-Tag', 'public')->assertHeader('CDN-Cache-Control', 'no-store');
         $this->assertSame($html->headers->all('Link'), $cached->headers->all('Link'));
         $this->assertSame($html->getContent(), $cached->getContent());
 

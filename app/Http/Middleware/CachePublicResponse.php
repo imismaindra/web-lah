@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\BotDetector;
 use App\Support\PublicCache;
+use App\Support\PublicMarkdown;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -28,7 +29,7 @@ class CachePublicResponse
             return $response;
         }
 
-        $cacheKey = PublicCache::key('http:'.sha1($request->getSchemeAndHttpHost().$request->getRequestUri()));
+        $cacheKey = PublicCache::key('http:v2:'.sha1($request->getSchemeAndHttpHost().$request->getRequestUri()));
         $cached = Cache::get($cacheKey);
 
         if (is_array($cached) && isset($cached['body'])) {
@@ -46,6 +47,8 @@ class CachePublicResponse
             'body' => (string) $response->getContent(),
             'content_type' => $response->headers->get('Content-Type', 'text/html; charset=UTF-8'),
             'x_robots_tag' => $response->headers->get('X-Robots-Tag'),
+            'link' => $response->headers->all('Link'),
+            'vary' => $response->getVary(),
         ];
 
         Cache::put($cacheKey, $payload, self::TTL_SECONDS);
@@ -73,7 +76,7 @@ class CachePublicResponse
             return false;
         }
 
-        return $this->isCacheablePath($request->path());
+        return $this->isCacheablePath($request->path()) && ! PublicMarkdown::requested($request);
     }
 
     private function isCacheablePath(string $path): bool
@@ -111,7 +114,7 @@ class CachePublicResponse
     }
 
     /**
-     * @param  array{body: string, content_type: string, x_robots_tag: ?string}  $cached
+     * @param  array{body: string, content_type: string, x_robots_tag: ?string, link: list<string>, vary: list<string>}  $cached
      */
     private function buildCachedResponse(array $cached, bool $isHead): Response
     {
@@ -121,6 +124,11 @@ class CachePublicResponse
         if (! empty($cached['x_robots_tag'])) {
             $response->headers->set('X-Robots-Tag', $cached['x_robots_tag']);
         }
+
+        if ($cached['link'] !== []) {
+            $response->headers->set('Link', $cached['link']);
+        }
+        $response->setVary($cached['vary']);
 
         $this->applyPublicCacheHeaders($response);
 

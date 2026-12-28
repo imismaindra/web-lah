@@ -15,6 +15,15 @@
             'url' => url('/'),
             'keywords' => 'sejarah dunia, artikel sejarah, peradaban kuno, perang dunia, tokoh sejarah, sejarah indonesia, belajar sejarah',
             'isHomepage' => true,
+            'schemas' => [[
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'mainEntity' => array_map(fn ($item) => [
+                    '@type' => 'Question',
+                    'name' => $item['question'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+                ], $faq),
+            ]],
         ])
 
         <link rel="icon" href="{{ asset('favicon.ico') }}">
@@ -292,6 +301,17 @@
                             <p class="text-[11px] leading-relaxed text-white/40">Kami hormati privasi kamu. Satu klik berhenti.</p>
                         </form>
                     </div>
+                </div>
+            </section>
+            <section aria-labelledby="home-faq-title" class="mx-auto my-12 max-w-3xl border-t border-stone-200 pt-6 dark:border-white/10">
+                <h2 id="home-faq-title" class="font-serif text-2xl font-bold">Pertanyaan Umum</h2>
+                <div class="mt-3 divide-y divide-stone-200 dark:divide-white/10">
+                    @foreach ($faq as $item)
+                        <details class="py-3">
+                            <summary class="cursor-pointer text-sm font-semibold">{{ $item['question'] }}</summary>
+                            <p class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">{{ $item['answer'] }}</p>
+                        </details>
+                    @endforeach
                 </div>
             </section>
         </main>

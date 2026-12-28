@@ -1,12 +1,15 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin/
 Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 
 User-agent: GPTBot
-Allow: /
+Disallow: /
 
 Sitemap: https://lookathistory.web.id/sitemap.xml

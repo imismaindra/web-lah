@@ -34,11 +34,33 @@ use App\Models\Topik;
 use App\Models\UrlRedirect;
 use App\Services\AnalyticsTracker;
 use App\Support\PublicCache;
+use App\Support\PublicMarkdown;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
+Route::get('/', function (Request $request) {
+    $faq = [
+        [
+            'question' => 'Apa yang dibahas di Look at History?',
+            'answer' => 'Look at History membahas sejarah dunia dan Nusantara dalam bahasa Indonesia, dari peradaban kuno hingga sejarah modern, termasuk tokoh dan peristiwa yang membentuknya.',
+        ],
+        [
+            'question' => 'Bagaimana cara mencari artikel berdasarkan periode sejarah?',
+            'answer' => 'Buka Semua Artikel, lalu pilih filter Era. Kamu juga bisa mempersempit hasil dengan filter Kategori atau Topik.',
+        ],
+        [
+            'question' => 'Di mana saya bisa menemukan sumber sebuah artikel?',
+            'answer' => 'Jika artikel menyertakan daftar sumber, kamu bisa menemukannya di bagian Referensi & Sumber Sejarah setelah isi artikel.',
+        ],
+    ];
+
+    if (PublicMarkdown::requested($request)) {
+        $latestArtikels = Artikel::published()->where('noindex', false)->latest('published_at')->take(7)->get();
+
+        return PublicMarkdown::render('markdown.home', compact('latestArtikels', 'faq'), url('/'));
+    }
+
     $featuredArtikel = Artikel::with('kategori')
         ->published()
         ->latest('published_at')
@@ -77,7 +99,7 @@ Route::get('/', function () {
 
     $totalArtikels = (int) PublicCache::remember('home.total_artikels', 600, fn () => Artikel::published()->count());
 
-    return view('welcome', compact(
+    $response = response()->view('welcome', compact(
         'featuredArtikel',
         'latestArtikels',
         'kategoris',
@@ -86,7 +108,10 @@ Route::get('/', function () {
         'topiks',
         'kategoriSorotan',
         'totalArtikels',
+        'faq',
     ));
+
+    return PublicMarkdown::advertise($response, url('/'));
 });
 
 Route::get('/tentang', function () {
@@ -383,8 +408,6 @@ Route::get('/artikel', function (Request $request) {
 Route::post('/artikel/{artikel}/komentar', [KomentarController::class, 'store'])->middleware('throttle:3,1')->name('komentar.store');
 
 Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
-    $artikel->load(['kategori', 'era', 'topiks', 'author', 'author.penulis']);
-
     $isPreview = false;
     if (! $artikel->isPublished()) {
         $canPreview = auth()->check() && (auth()->user()->hasRole('admin') || auth()->id() === $artikel->user_id);
@@ -392,6 +415,13 @@ Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
             abort(404);
         }
         $isPreview = true;
+    }
+
+    $artikel->load(['kategori', 'era', 'topiks', 'author.penulis']);
+    $supportsMarkdown = ! $isPreview && ! $artikel->noindex;
+    $articleUrl = route('artikel.show', $artikel);
+    if ($supportsMarkdown && PublicMarkdown::requested($request)) {
+        return PublicMarkdown::render('markdown.article', compact('artikel'), $artikel->canonical_url ?: $articleUrl);
     }
 
     if (! $isPreview) {
@@ -462,7 +492,7 @@ Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
         ->filter()
         ->values();
 
-    return view('artikel', compact(
+    $response = response()->view('artikel', compact(
         'artikel',
         'relatedArtikels',
         'isLiked',
@@ -472,6 +502,8 @@ Route::get('/artikel/{artikel}', function (Artikel $artikel, Request $request) {
         'komentars',
         'isPreview',
     ));
+
+    return $supportsMarkdown ? PublicMarkdown::advertise($response, $articleUrl) : $response;
 })->name('artikel.show');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'penulis'])->group(function () {

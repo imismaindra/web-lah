@@ -43,245 +43,177 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-paper dark:bg-[#0f0f0e] text-ink dark:text-[#e5e5e3] font-sans antialiased">
+    <body class="bg-[#f7f7f6] text-[#222221] antialiased dark:bg-[#171716] dark:text-[#f1f1ef]">
         @include('partials.site-header', ['active' => 'beranda'])
 
-        <main id="main" class="mx-auto max-w-[1400px] px-5 sm:px-8">
-            <h1 class="sr-only">Look at History — Belajar Sejarah Dunia</h1>
-            <section class="pt-6 pb-8 sm:pt-9 sm:pb-12">
-                @php
-                    $spotlight = $featuredArtikel ?? $latestArtikels->first();
-                    $bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][now()->month - 1];
-                    $edisi = $bulan . ' ' . now()->year;
-                @endphp
+        <main id="main" class="mx-auto max-w-[1280px] px-4 sm:px-8">
+            <section aria-labelledby="home-title" class="grid gap-5 pt-7 sm:gap-9 sm:pt-10 lg:items-center lg:gap-12 lg:pt-12 {{ $spotlight ? 'lg:grid-cols-[0.95fr_1.05fr]' : '' }}">
+                <div class="min-w-0 py-1 lg:py-3">
+                    <h1 id="home-title" class="max-w-[12ch] text-[clamp(2.5rem,5.7vw,4.5rem)] font-extrabold leading-[1.04] tracking-[-0.06em]">Jelajahi sejarah dunia</h1>
+                    <p class="mt-4 max-w-[42ch] text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-300">Dari peradaban kuno hingga peristiwa yang membentuk dunia hari ini.</p>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 pb-4 dark:border-white/[0.06]">
-                    <p class="text-sm font-medium text-stone-600 dark:text-stone-300">
-                        Blog Sejarah Dunia
-                    </p>
-                    <p class="text-sm font-medium text-stone-600 dark:text-stone-300">{{ $edisi }}</p>
-                </div>
+                    <form action="{{ route('search') }}" method="GET" role="search" aria-label="Cari di arsip sejarah" data-ga4-search class="mt-6 flex max-w-lg items-center gap-2 rounded-xl border border-neutral-300 bg-white p-1.5 focus-within:border-neutral-500 dark:border-neutral-700 dark:bg-[#222221]">
+                        <svg class="ml-2 size-5 shrink-0 text-neutral-500 dark:text-neutral-400" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="search" name="q" aria-label="Cari tokoh atau peristiwa" placeholder="Cari tokoh atau peristiwa" required class="min-h-11 min-w-0 flex-1 bg-transparent px-1 text-sm placeholder:text-neutral-500 dark:placeholder:text-neutral-400">
+                        <button type="submit" class="min-h-11 rounded-lg bg-[#9d3f31] px-4 text-sm font-bold text-white transition-colors hover:bg-[#86362a]">Cari</button>
+                    </form>
 
-                <div class="mt-6 grid gap-8 lg:gap-12 {{ $heroImageUrl ? 'lg:grid-cols-[1.4fr_1fr]' : '' }}">
-                    <article class="min-w-0 max-w-5xl">
-                        @if ($spotlight)
-                            <a href="{{ route('artikel.show', $spotlight) }}" class="group block">
-                                @if ($heroImageUrl)
-                                    <div class="overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800">
-                                        <img src="{{ $heroImageUrl }}" alt="{{ $spotlight->cover_alt ?: $spotlight->judul }}" width="1200" height="900" class="aspect-[3/2] w-full object-cover sm:aspect-[2/1] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.02]" loading="eager" fetchpriority="high" decoding="async">
-                                    </div>
-                                @endif
-                                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm {{ $heroImageUrl ? 'mt-5' : '' }}">
-                                    <span class="font-semibold text-[#203c53] dark:text-stone-200">{{ $spotlight->kategori->nama ?? 'Umum' }}</span>
-                                    <span class="text-stone-500 dark:text-stone-400">{{ ($spotlight->published_at ?? $spotlight->created_at)->copy()->locale('id')->translatedFormat('d M Y') }}</span>
-                                </div>
-                                <h2 class="mt-2 font-serif text-3xl font-bold leading-[1.12] tracking-tight group-hover:underline decoration-1 underline-offset-4 sm:text-4xl {{ $heroImageUrl ? 'xl:text-[2.75rem]' : 'lg:text-6xl' }}">{{ $spotlight->judul }}</h2>
-                                <p class="mt-3 max-w-2xl text-base leading-relaxed text-stone-600 dark:text-stone-300 {{ $heroImageUrl ? '' : 'lg:text-lg' }}">{{ $spotlight->ringkasan ?? Str::limit(strip_tags(str_replace('</p>', ' ', $spotlight->konten)), 160) }}</p>
-                            </a>
-                        @else
-                            <div class="flex aspect-[16/9] items-center justify-center">
-                                <div class="text-center">
-                                    <p class="font-serif text-lg font-bold text-stone-500 dark:text-stone-400">Belum ada artikel</p>
-                                    <p class="mt-1 text-sm text-stone-400 dark:text-stone-500">Mulai publikasikan artikel sejarah pertamamu.</p>
-                                </div>
-                            </div>
+                    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+                        @if ($eras->isNotEmpty())
+                            <a href="#perjalanan-waktu" class="inline-flex min-h-11 items-center gap-2 text-neutral-700 hover:underline dark:text-neutral-200">Jelajahi era <span aria-hidden="true">&darr;</span></a>
                         @endif
-                    </article>
-
-                    <aside class="flex flex-col">
-                        <div class="flex items-baseline justify-between border-b border-stone-200/80 pb-4 dark:border-white/[0.06]">
-                            <h2 class="font-serif text-2xl font-bold tracking-tight">Populer</h2>
-                        </div>
-                        <ol class="mt-1 divide-y divide-stone-200/70 dark:divide-white/[0.06] {{ $heroImageUrl ? '' : 'lg:grid lg:grid-cols-4 lg:gap-7 lg:divide-y-0' }}">
-                            @forelse ($popularArtikels->take(4) as $index => $artikel)
-                                <li>
-                                    <a href="{{ route('artikel.show', $artikel) }}" class="group flex items-start gap-3 py-5">
-                                        <span class="w-8 shrink-0 font-serif text-2xl font-bold text-brass dark:text-[#d2b67e]">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="font-serif text-lg font-bold leading-tight xl:text-xl text-stone-800 transition group-hover:text-[#1e3a5f] dark:text-stone-200 dark:group-hover:text-white">{{ $artikel->judul }}</p>
-                                            <p class="mt-1 text-[13px] font-medium text-stone-500 dark:text-stone-400">{{ number_format($artikel->views) }} dibaca</p>
-                                        </div>
-                                    </a>
-                                </li>
-                            @empty
-                                <li class="py-8 text-center text-sm text-stone-400 dark:text-stone-500">Belum ada data</li>
-                            @endforelse
-                        </ol>
-                        <a href="{{ route('artikel.index') }}" class="group mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#1e3a5f] transition hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">
-                            Semua artikel
-                            <span class="transition-transform duration-300 group-hover:translate-x-0.5">&rarr;</span>
-                        </a>
-                    </aside>
-                </div>
-            </section>
-
-            <section id="perjalanan-waktu" class="scroll-mt-24 border-y border-stone-200/60 py-10 dark:border-white/[0.06] sm:py-12">
-                <div class="flex flex-wrap items-end justify-between gap-6">
-                    <div>
-                        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight sm:text-3xl">Perjalanan Waktu</h2>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <p class="hidden max-w-sm text-sm leading-relaxed text-stone-500 dark:text-stone-400 sm:block">Telusuri era dari masa kuno hingga modern.</p>
-                        @if ($eras->count() > 1)
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" id="era-scroll-prev" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 transition hover:border-stone-300 hover:text-stone-900 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-white/20 dark:hover:text-white" aria-label="Geser linimasa ke kiri">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                                </button>
-                                <button type="button" id="era-scroll-next" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 transition hover:border-stone-300 hover:text-stone-900 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-white/20 dark:hover:text-white" aria-label="Geser linimasa ke kanan">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                                </button>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-                <div class="relative mt-5">
-                    <div class="pointer-events-none absolute left-0 right-0 top-[22px] hidden h-px bg-stone-200 dark:bg-white/10 lg:block"></div>
-                    <div id="era-track" class="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth scrollbar-hide">
-                        @forelse ($eras as $i => $era)
-                            <a href="{{ route('era.show', $era) }}" class="group relative w-[260px] shrink-0 snap-start sm:w-[280px] {{ $i === 0 ? 'sm:w-[300px]' : '' }}">
-                                <span class="absolute left-1/2 top-[16px] hidden h-3 w-3 -translate-x-1/2 rounded-full border-4 border-paper bg-stone-900 dark:border-[#0f0f0e] dark:bg-white lg:block"></span>
-                                <div class="border-l border-stone-300 pl-5 lg:mt-12 dark:border-white/20">
-                                    <span class="text-sm font-semibold text-brass dark:text-[#d2b67e]">{{ $era->periode }}</span>
-                                    <h3 class="mt-2 font-serif text-xl font-bold leading-tight tracking-tight group-hover:text-[#1e3a5f] dark:group-hover:text-white">{{ $era->nama }}</h3>
-                                    <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ Str::limit($era->deskripsi ?? 'Jelajahi arsip periode ini.', 80) }}</p>
-                                    <p class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-900 dark:text-white">{{ $era->artikel_count }} artikel <span class="transition group-hover:translate-x-0.5">&rarr;</span></p>
-                                </div>
-                            </a>
-                        @empty
-                            <div class="flex h-32 w-full items-center justify-center rounded-2xl border border-dashed border-stone-200 text-sm text-stone-400 dark:border-white/[0.06] dark:text-stone-500">Belum ada era</div>
-                        @endforelse
-                    </div>
-                </div>
-            </section>
-
-            <div class="grid gap-8 lg:grid-cols-[1fr_320px]">
-                <div>
-                    <div id="artikel" class="scroll-mt-24">
-                        <div class="flex flex-wrap items-baseline justify-between gap-3">
-                            <h2 class="font-serif text-3xl font-bold tracking-tight">Artikel Terbaru</h2>
-                            <a href="{{ route('artikel.index') }}" class="text-xs font-semibold text-stone-500 transition hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200">Lihat semua {{ $totalArtikels ?? $latestArtikels->count() }} &rarr;</a>
-                        </div>
-
-                        <div class="mt-6 divide-y divide-stone-200 border-t border-stone-200 dark:divide-white/10 dark:border-white/10">
-                            @forelse ($latestArtikels as $artikel)
-                                <a href="{{ route('artikel.show', $artikel) }}" class="group grid items-start gap-4 py-6 sm:gap-7 {{ $artikel->gambar ? 'grid-cols-[minmax(0,1fr)_30%]' : '' }}">
-                                    <div>
-                                        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-stone-500 sm:text-sm dark:text-stone-400">
-                                            <span class="font-semibold text-[#203c53] dark:text-stone-200">{{ $artikel->kategori->nama ?? 'Umum' }}</span>
-                                            <span>{{ ($artikel->published_at ?? $artikel->created_at)->copy()->locale('id')->translatedFormat('d M Y') }}</span>
-                                        </div>
-                                        <h3 class="mt-2 font-serif text-xl font-bold leading-tight group-hover:underline decoration-1 underline-offset-4 sm:text-2xl">{{ $artikel->judul }}</h3>
-                                        <p class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300 {{ $artikel->gambar ? 'hidden sm:line-clamp-2' : 'line-clamp-2' }}">{{ $artikel->ringkasan ?? Str::limit(strip_tags(str_replace('</p>', ' ', $artikel->konten)), 120) }}</p>
-                                    </div>
-                                    @if ($artikel->gambar)
-                                        <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="(min-width: 1024px) 22vw, 30vw" @endif alt="{{ $artikel->cover_alt ?: $artikel->judul }}" width="600" height="400" class="aspect-square w-full rounded object-cover sm:aspect-[3/2]" loading="lazy" decoding="async">
-                                    @endif
-                                </a>
-                            @empty
-                                <div class="col-span-full rounded-2xl border border-dashed border-stone-200 bg-white p-8 text-center dark:border-white/[0.06] dark:bg-[#171716]">
-                                    <p class="text-sm text-stone-400 dark:text-stone-500">Belum ada artikel yang dipublikasikan.</p>
-                                </div>
-                            @endforelse
-                        </div>
-                        @if (($totalArtikels ?? 0) > 6)
-                            <a href="{{ route('artikel.index') }}" class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:bg-white/[0.07]">Jelajahi {{ $totalArtikels }} artikel &rarr;</a>
+                        @if ($kategoris->isNotEmpty() || $topiks->isNotEmpty())
+                            <a href="#kategori" class="inline-flex min-h-11 items-center gap-2 text-neutral-700 hover:underline dark:text-neutral-200">Jelajahi topik <span aria-hidden="true">&darr;</span></a>
                         @endif
                     </div>
                 </div>
 
-                <aside class="space-y-6 lg:sticky lg:top-20 lg:self-start">
-                    <div class="border-t-2 border-ink pt-4 dark:border-stone-300">
-                        <div id="kategori" class="mb-4 scroll-mt-24">
-                            <h2 class="font-serif text-xl font-bold">Kategori</h2>
-                        </div>
-                        <ul class="space-y-0.5 text-sm">
-                            @forelse ($kategoris as $kategori)
-                                <li>
-                                    <a href="{{ route('kategori.show', $kategori) }}" class="flex items-center justify-between rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/[0.03]">
-                                        <span class="text-stone-600 dark:text-stone-300">{{ $kategori->nama }}</span>
-                                        <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">{{ $kategori->artikel_count }}</span>
-                                    </a>
-                                </li>
-                            @empty
-                                <li class="px-3 py-2 text-xs text-stone-400 dark:text-stone-500">Belum ada kategori</li>
-                            @endforelse
-                        </ul>
-                    </div>
-
-                    <div id="tentang" class="scroll-mt-24 border-t-2 border-ink pt-4 dark:border-stone-300">
-                        <h2 class="font-serif text-xl font-bold">Tentang Blog Ini</h2>
-                        <p class="mt-2 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
-                            Look at History menyajikan artikel sejarah dunia secara ringkas dan terpercaya,
-                            dari peradaban kuno hingga konflik modern.
-                        </p>
-                        <div class="mt-5 flex flex-wrap items-center gap-3">
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="rounded-lg bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200">
-                                    Daftar akun
-                                </a>
+                @if ($spotlight)
+                    <article class="min-w-0">
+                        <a href="{{ route('artikel.show', $spotlight) }}" class="group relative isolate flex min-h-52 flex-col justify-end overflow-hidden rounded-2xl bg-[#252524] text-white sm:min-h-72">
+                            @if ($heroImageUrl)
+                                <img src="{{ $heroImageUrl }}" alt="{{ $spotlight->cover_alt ?: $spotlight->judul }}" width="1200" height="780" class="aspect-[2.35/1] w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035] sm:absolute sm:inset-0 sm:h-full" loading="eager" fetchpriority="high" decoding="async">
+                                <div class="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,transparent_12%,rgba(25,25,24,.78)_61%,#191918_100%)] sm:block" aria-hidden="true"></div>
                             @endif
-                            <a href="{{ route('tentang') }}" class="text-xs font-semibold text-[#1e3a5f] transition hover:text-[#16304a] dark:text-stone-300 dark:hover:text-white">Tentang kami &rarr;</a>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-
-            @if (($kategoriSorotan ?? collect())->isNotEmpty())
-            <section class="border-t border-stone-200/60 py-12 dark:border-white/[0.06] sm:py-16">
-                <div>
-                    <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">Sorotan Kategori</h2>
-                </div>
-                <div class="mt-8 grid gap-10 lg:grid-cols-3">
-                    @foreach ($kategoriSorotan as $kat)
-                        <div class="border-t-2 border-stone-900 pt-5 dark:border-white">
-                            <div class="flex items-baseline justify-between gap-3">
-                                <a href="{{ route('kategori.show', $kat) }}" class="font-serif text-lg font-bold tracking-tight hover:text-[#1e3a5f] dark:hover:text-white">{{ $kat->nama }}</a>
-                                <span class="font-mono text-xs font-semibold text-stone-500 dark:text-stone-400">{{ $kat->artikel_count }} arsip</span>
+                            <div class="relative p-5 sm:p-7 lg:p-8">
+                                <p class="text-xs font-bold text-[#efad9e]">Artikel sorotan <span aria-hidden="true" class="mx-1">&middot;</span> {{ $spotlight->kategori->nama ?? 'Umum' }}</p>
+                                <h2 class="mt-2 max-w-[25ch] text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">{{ $spotlight->judul }}</h2>
+                                <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold group-hover:underline">Baca artikel <span aria-hidden="true">&rarr;</span></span>
                             </div>
-                            <ol class="mt-5 space-y-4">
-                                @foreach ($kat->artikel as $idx => $art)
-                                    <li class="group flex gap-4">
-                                        <span class="shrink-0 font-serif text-sm font-bold text-stone-300 dark:text-stone-600">0{{ $idx + 1 }}</span>
-                                        <div class="min-w-0 flex-1">
-                                            <a href="{{ route('artikel.show', $art) }}" class="font-serif text-lg font-bold leading-tight xl:text-xl text-stone-800 transition group-hover:text-[#1e3a5f] dark:text-stone-100 dark:group-hover:text-white">{{ $art->judul }}</a>
-                                            <p class="mt-1 text-[13px] font-medium text-stone-500 dark:text-stone-400">{{ ($art->published_at ?? $art->created_at)->copy()->locale('id')->translatedFormat('d M Y') }}</p>
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ol>
-                            <a href="{{ route('kategori.show', $kat) }}" class="mt-6 inline-flex items-center gap-1.5 border-t border-stone-200 pt-4 text-xs font-semibold uppercase tracking-widest text-stone-500 transition hover:text-stone-900 dark:border-white/10 dark:text-stone-400 dark:hover:text-white">Lihat arsip <span class="transition group-hover:translate-x-0.5">&rarr;</span></a>
-                        </div>
-                    @endforeach
-                </div>
-            </section>
-            @endif
-
-            <section class="border-t border-stone-200/60 py-10 dark:border-white/[0.06] sm:py-14">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h2 class="mt-2 font-serif text-2xl font-bold tracking-tight sm:text-3xl">Jelajahi Topik</h2>
-                    </div>
-                </div>
-                @if ($topiks->isNotEmpty())
-                    <div class="mt-6 flex flex-wrap gap-2.5">
-                        @foreach ($topiks as $topik)
-                            <a href="{{ route('topik.show', $topik) }}" class="group inline-flex min-h-11 items-center gap-2 border-b border-stone-300 px-2 py-2 text-sm font-medium text-stone-700 transition hover:border-[#1e3a5f]/20 hover:bg-[#1e3a5f]/5 hover:text-[#1e3a5f] dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:hover:text-white">
-                                <span>{{ $topik->nama }}</span>
-                                <span class="rounded-full bg-stone-100 px-1.5 py-0.5 text-xs font-semibold text-stone-500 group-hover:bg-[#1e3a5f]/10 dark:bg-white/10 dark:text-stone-400">{{ $topik->artikel_count }}</span>
-                            </a>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="mt-6 flex h-24 items-center justify-center rounded-2xl border border-dashed border-stone-200 text-sm text-stone-400 dark:border-white/[0.06] dark:text-stone-500">Belum ada topik</div>
+                        </a>
+                    </article>
                 @endif
             </section>
 
-            <section class="overflow-hidden rounded-md border border-stone-900 bg-stone-900 px-6 py-10 dark:border-white/[0.06] dark:bg-[#171716] sm:px-10 sm:py-12">
+            <section id="perjalanan-waktu" aria-labelledby="era-title" class="mt-7 scroll-mt-24 sm:mt-10">
+                <div class="mb-4">
+                    <h2 id="era-title" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Jelajahi era</h2>
+                    <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">Pilih periode untuk menemukan peristiwa dan tokohnya.</p>
+                </div>
+
+                <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))]">
+                    @forelse ($eras as $era)
+                        <li class="min-w-0">
+                            <a href="{{ route('era.show', $era) }}" class="group flex h-full min-h-28 flex-col rounded-xl border border-neutral-200 bg-white p-3.5 transition-colors hover:border-[#b8786a] hover:bg-[#f9efec] sm:p-4 dark:border-neutral-700 dark:bg-[#222221] dark:hover:border-[#efad9e] dark:hover:bg-[#2c2c2b]">
+                                <span class="text-xs font-semibold text-neutral-600 dark:text-neutral-300">{{ $era->periode }}</span>
+                                <span class="mt-1.5 break-words text-sm font-extrabold leading-snug sm:text-base">{{ $era->nama }}</span>
+                                <span class="mt-auto flex items-center justify-between gap-1 pt-2.5 text-xs text-neutral-600 dark:text-neutral-300">{{ $era->artikel_count }} artikel <span aria-hidden="true" class="text-base leading-none text-neutral-700 group-hover:text-[#9d3f31] dark:text-[#efad9e]">&rarr;</span></span>
+                            </a>
+                        </li>
+                    @empty
+                        <li class="col-span-full rounded-xl border border-dashed border-neutral-300 p-4 text-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">Belum ada era yang memuat artikel.</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <div class="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,.35fr)]">
+                <section id="artikel" aria-labelledby="latest-title" class="min-w-0 scroll-mt-24">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-x-3">
+                        <h2 id="latest-title" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Artikel terbaru</h2>
+                        <a href="{{ route('artikel.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-neutral-700 hover:underline dark:text-neutral-200">{{ $totalArtikels > 0 ? 'Lihat ' . number_format($totalArtikels, 0, ',', '.') . ' artikel' : 'Buka arsip' }} <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                        @forelse ($latestArtikels as $artikel)
+                            @php($publishedAt = $artikel->published_at ?? $artikel->created_at)
+                            <article class="min-w-0">
+                                <a href="{{ route('artikel.show', $artikel) }}" class="group grid h-full gap-3.5 rounded-xl border border-neutral-200 bg-white p-3 transition-colors hover:border-neutral-400 sm:content-start {{ $artikel->gambar ? 'grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-1' : '' }} dark:border-neutral-700 dark:bg-[#222221] dark:hover:border-neutral-500">
+                                    @if ($artikel->gambar)
+                                        <div class="overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-800">
+                                            <img src="{{ asset('storage/' . $artikel->gambar) }}" @if ($artikel->srcset) srcset="{{ $artikel->srcset }}" sizes="(min-width: 1024px) 32vw, (min-width: 640px) 45vw, 80px" @endif alt="{{ $artikel->cover_alt ?: $artikel->judul }}" width="600" height="400" class="aspect-square w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 sm:aspect-[2.2/1]" loading="lazy" decoding="async">
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0 sm:px-1 sm:pb-1.5">
+                                        <p class="text-xs font-bold text-[#9d3f31] dark:text-[#efad9e]">{{ $artikel->kategori->nama ?? 'Umum' }}</p>
+                                        <h3 class="mt-1.5 font-extrabold leading-snug tracking-tight group-hover:underline sm:text-lg">{{ $artikel->judul }}</h3>
+                                        <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 {{ $artikel->gambar ? 'hidden sm:line-clamp-2' : 'line-clamp-2' }}">{{ $artikel->ringkasan ?? Str::limit(strip_tags(str_replace('</p>', ' ', $artikel->konten)), 120) }}</p>
+                                        <time datetime="{{ $publishedAt->toDateString() }}" class="mt-2 block text-xs text-neutral-500 dark:text-neutral-400">{{ $publishedAt->copy()->locale('id')->translatedFormat('d M Y') }}</time>
+                                    </div>
+                                </a>
+                            </article>
+                        @empty
+                            <p class="rounded-xl border border-dashed border-neutral-300 p-5 text-sm text-neutral-600 sm:col-span-2 dark:border-neutral-700 dark:text-neutral-300">Belum ada artikel lain yang dipublikasikan.</p>
+                        @endforelse
+                    </div>
+                </section>
+
+                <aside aria-labelledby="popular-title" class="min-w-0">
+                    <h2 id="popular-title" class="mb-4 flex min-h-11 items-center text-xl font-extrabold tracking-tight">Paling banyak dibaca</h2>
+                    <ul class="divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-[#222221]">
+                        @forelse ($popularArtikels->take(4) as $artikel)
+                            <li>
+                                <a href="{{ route('artikel.show', $artikel) }}" class="group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-neutral-50 dark:hover:bg-[#2c2c2b]">
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="text-sm font-bold leading-snug group-hover:underline">{{ $artikel->judul }}</h3>
+                                        <p class="mt-1 text-xs text-neutral-600 dark:text-neutral-300">{{ number_format($artikel->views, 0, ',', '.') }} dibaca</p>
+                                    </div>
+                                    <span aria-hidden="true" class="shrink-0 text-neutral-500 dark:text-neutral-300">&rarr;</span>
+                                </a>
+                            </li>
+                        @empty
+                            <li class="p-4 text-sm text-neutral-600 dark:text-neutral-300">Belum ada artikel populer.</li>
+                        @endforelse
+                    </ul>
+                </aside>
+            </div>
+
+            <section id="kategori" aria-labelledby="topics-title" class="mt-10 scroll-mt-24 rounded-2xl bg-[#eeeeec] p-5 sm:mt-12 sm:p-8 dark:bg-[#222221]">
+                <div class="flex flex-wrap items-center justify-between gap-x-3">
+                    <h2 id="topics-title" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Jelajahi topik</h2>
+                    <a href="{{ route('kategori.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-neutral-700 hover:underline dark:text-neutral-200">Semua kategori <span aria-hidden="true">&rarr;</span></a>
+                </div>
+
+                @if ($topiks->isNotEmpty())
+                    <ul class="mt-3 flex flex-wrap gap-2">
+                        @foreach ($topiks as $topik)
+                            <li class="min-w-0 max-w-full">
+                                <a href="{{ route('topik.show', $topik) }}" class="inline-flex min-h-11 items-center gap-2 break-words rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold transition-colors hover:border-[#b8786a] hover:bg-[#f9efec] dark:border-neutral-600 dark:bg-[#171716] dark:hover:border-[#efad9e]">
+                                    <span class="min-w-0">{{ $topik->nama }}</span>
+                                    <span class="shrink-0 text-xs text-neutral-600 dark:text-neutral-300" aria-label="{{ $topik->artikel_count }} artikel">{{ $topik->artikel_count }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($kategoriSorotan->isNotEmpty())
+                    <div class="mt-5 grid gap-3 md:grid-cols-3">
+                        @foreach ($kategoriSorotan as $kategori)
+                            <section class="min-w-0 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-700 dark:bg-[#171716]">
+                                <h3>
+                                    <a href="{{ route('kategori.show', $kategori) }}" class="flex min-h-11 items-center justify-between gap-2 font-extrabold hover:underline">
+                                        {{ $kategori->nama }} <span aria-hidden="true" class="shrink-0">&rarr;</span>
+                                    </a>
+                                </h3>
+                                <ul class="divide-y divide-neutral-200 dark:divide-neutral-700">
+                                    @foreach ($kategori->artikel as $artikel)
+                                        <li><a href="{{ route('artikel.show', $artikel) }}" class="flex min-h-11 items-center py-2 text-sm leading-snug text-neutral-700 hover:underline dark:text-neutral-200">{{ $artikel->judul }}</a></li>
+                                    @endforeach
+                                </ul>
+                            </section>
+                        @endforeach
+                    </div>
+                @elseif ($topiks->isEmpty())
+                    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Belum ada topik yang memuat artikel.</p>
+                @endif
+
+                @php($kategoriLain = $kategoris->whereNotIn('id', $kategoriSorotan->pluck('id')))
+                @if ($kategoriLain->isNotEmpty())
+                    <ul class="mt-4 flex flex-wrap gap-x-5">
+                        @foreach ($kategoriLain as $kategori)
+                            <li><a href="{{ route('kategori.show', $kategori) }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline">{{ $kategori->nama }} <span class="text-xs text-neutral-600 dark:text-neutral-300">({{ $kategori->artikel_count }})</span></a></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+
+
+            <section class="mt-10 overflow-hidden rounded-2xl bg-[#252524] px-6 py-10 sm:mt-12 sm:px-10 sm:py-12">
                 <div class="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">Newsletter</p>
-                        <h2 class="mt-2 font-serif text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">Artikel pilihan setiap pekan</h2>
-                        <p class="mt-3 max-w-md text-sm leading-relaxed text-white/60">
+                        <p class="text-xs font-bold text-[#efad9e]">Newsletter</p>
+                        <h2 class="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">Artikel pilihan setiap pekan</h2>
+                        <p class="mt-3 max-w-md text-sm leading-relaxed text-neutral-200">
                             Terima artikel terbaru lewat email. Berhenti berlangganan kapan saja.
                         </p>
                     </div>
@@ -295,21 +227,21 @@
                         <form id="newsletter-form" method="POST" action="{{ route('newsletter.subscribe') }}" class="flex flex-col gap-3">
                             @csrf
                             <div class="flex flex-col gap-3 sm:flex-row">
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="email@kamu.com" class="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-white/20 focus:outline-none focus:ring-1 focus:ring-white/20">
-                                <button type="submit" class="shrink-0 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-stone-900 transition hover:bg-stone-100 active:scale-[0.98]">Berlangganan</button>
+                                <input type="email" name="email" aria-label="Alamat email" required value="{{ old('email') }}" placeholder="email@kamu.com" class="min-w-0 flex-1 rounded-xl border border-white/30 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-neutral-300 focus:border-white/20 focus:outline-none focus:ring-1 focus:ring-white/20">
+                                <button type="submit" class="shrink-0 rounded-xl bg-[#9d3f31] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#86362a] active:scale-[0.98]">Berlangganan</button>
                             </div>
-                            <p class="text-[11px] leading-relaxed text-white/40">Kami hormati privasi kamu. Satu klik berhenti.</p>
+                            <p class="text-[11px] leading-relaxed text-neutral-300">Kami hormati privasi kamu. Satu klik berhenti.</p>
                         </form>
                     </div>
                 </div>
             </section>
-            <section aria-labelledby="home-faq-title" class="mx-auto my-12 max-w-3xl border-t border-stone-200 pt-6 dark:border-white/10">
-                <h2 id="home-faq-title" class="font-serif text-2xl font-bold">Pertanyaan Umum</h2>
-                <div class="mt-3 divide-y divide-stone-200 dark:divide-white/10">
+            <section aria-labelledby="home-faq-title" class="mx-auto my-12 max-w-3xl border-t border-neutral-200 pt-6 dark:border-white/10">
+                <h2 id="home-faq-title" class="text-2xl font-extrabold tracking-tight">Pertanyaan umum</h2>
+                <div class="mt-3 divide-y divide-neutral-200 dark:divide-white/10">
                     @foreach ($faq as $item)
                         <details class="py-3">
                             <summary class="cursor-pointer text-sm font-semibold">{{ $item['question'] }}</summary>
-                            <p class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">{{ $item['answer'] }}</p>
+                            <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{{ $item['answer'] }}</p>
                         </details>
                     @endforeach
                 </div>
@@ -319,16 +251,6 @@
         @include('partials.site-footer')
 
         <script>
-            (function () {
-                const eraTrack = document.getElementById('era-track');
-                document.getElementById('era-scroll-prev')?.addEventListener('click', () => {
-                    eraTrack?.scrollBy({ left: -320 });
-                });
-                document.getElementById('era-scroll-next')?.addEventListener('click', () => {
-                    eraTrack?.scrollBy({ left: 320 });
-                });
-            })();
-
             document.getElementById('newsletter-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const form = e.target;
